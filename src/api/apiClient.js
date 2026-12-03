@@ -84,7 +84,7 @@ async function request(method, endpoint, body = null, options = {}) {
         if (typeof onAuthExpiredCallback === 'function') {
             try {
                 onAuthExpiredCallback();
-            } catch (_) {}
+            } catch (_) { }
         }
     }
 
