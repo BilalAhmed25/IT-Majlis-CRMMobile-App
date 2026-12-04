@@ -14,9 +14,9 @@ Mirrors the Web CRM (`Web/Frontend` & `Web/Backend`) with full RBAC parity (`Aut
 ---
 
 ## 1. Academic & Examination (`academic`)
-- [ ] **Student Admissions & Directory** (`permission: "admissions"`)
+- [x] **Student Admissions & Directory** (`permission: "admissions"`)
   - [x] Searchable & filterable student list + detail view (`LeadsScreen.jsx`, `LeadDetailScreen.jsx`)
-  - [ ] Full **New Admission Form** (`POST /api/students`), **Edit Student** (`PUT /api/students/:id`), **Delete Student** (`DELETE /api/students/:id`), and **Student Class/Teacher History** modal/screen
+  - [x] Full **New Admission Form** (`POST /api/students`), **Edit Student** (`PUT /api/students/:id`), **Delete Student** (`DELETE /api/students/:id`), and **Student Class/Teacher History** modal/screen (`StudentFormModal.jsx`, `LeadDetailScreen.jsx`)
 - [ ] **Marks Entry** (`permission: "monthly-tests"`)
   - [ ] Select campus, section, month, and class/teacher; record & save monthly subject marks (`/api/tests`)
 - [ ] **Gazette & Marksheets** (`permission: "monthly-reports"`)

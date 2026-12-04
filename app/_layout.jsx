@@ -13,7 +13,7 @@ import {
 } from '@expo-google-fonts/google-sans';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { AnimatedSplash } from '../src/components/AnimatedSplash/AnimatedSplash';
-import { styles } from './rootLayout.styles';
+import { styles } from '../src/theme/rootLayout.styles';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 

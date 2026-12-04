@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Pressable, Linking, Alert } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, Image, ScrollView, Pressable, Linking, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import {
@@ -7,13 +7,26 @@ import {
     Edit3,
     Trash2,
     Phone,
-    MessageSquare
+    MessageSquare,
+    User,
+    History,
+    GraduationCap,
+    Building2,
+    Layers,
+    BookOpen,
+    Clock,
+    UserCheck,
+    Calendar,
+    Users,
+    CreditCard,
+    MapPin
 } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { apiClient } from '../../api/apiClient';
+import { API_BASE_URL, apiClient } from '../../api/apiClient';
 import { PermissionGate } from '../../components/PermissionGate';
 import { SoftCard } from '../../components/SoftCard/SoftCard';
 import { SkeletonBox } from '../../components/Skeleton/SkeletonBox';
+import { StudentFormModal } from './StudentFormModal';
 import { COLORS } from '../../theme/theme.styles';
 import { styles } from './leads.styles';
 
@@ -29,33 +42,76 @@ function formatDdMmmYyyy(dateVal) {
     return str;
 }
 
+function resolvePhotoUri(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return null;
+    if (/^(https?:\/\/|data:image\/|file:\/\/)/i.test(trimmed)) return trimmed;
+    const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${API_BASE_URL}${cleanPath}`;
+}
+
+function getInitials(name) {
+    if (!name) return 'ST';
+    return String(name)
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase();
+}
+
 export function LeadDetailScreen() {
     const router = useRouter();
     const { id } = useLocalSearchParams();
 
     const [record, setRecord] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState('details');
+    const [historyList, setHistoryList] = useState([]);
+    const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+    const [editModalOpen, setEditModalOpen] = useState(false);
+
+    const loadDetail = useCallback(async () => {
+        if (!id) return;
+        try {
+            setIsLoading(true);
+            const res = await apiClient.get(`/api/students/${id}`);
+            if (res?.success && res?.student) {
+                setRecord(res.student);
+            }
+        } catch (_) {
+            setRecord(null);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [id]);
+
+    const loadHistory = useCallback(async () => {
+        if (!id) return;
+        try {
+            setIsLoadingHistory(true);
+            const res = await apiClient.get(`/api/students/${id}/history`);
+            if (res?.success && Array.isArray(res.history)) {
+                setHistoryList(res.history);
+            }
+        } catch (_) {
+            setHistoryList([]);
+        } finally {
+            setIsLoadingHistory(false);
+        }
+    }, [id]);
 
     useEffect(() => {
-        let mounted = true;
-        const loadDetail = async () => {
-            try {
-                setIsLoading(true);
-                const res = await apiClient.get(`/api/students/${id}`);
-                if (mounted && res?.success && res?.student) {
-                    setRecord(res.student);
-                }
-            } catch (_) {
-                if (mounted) setRecord(null);
-            } finally {
-                if (mounted) setIsLoading(false);
-            }
-        };
-        if (id) loadDetail();
-        return () => {
-            mounted = false;
-        };
-    }, [id]);
+        loadDetail();
+    }, [loadDetail]);
+
+    useEffect(() => {
+        if (activeTab === 'history') {
+            loadHistory();
+        }
+    }, [activeTab, loadHistory]);
 
     const handleCall = () => {
         if (!record?.parentPhone) return;
@@ -71,8 +127,9 @@ export function LeadDetailScreen() {
     };
 
     const handleEdit = () => {
+        if (!record) return;
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-        Alert.alert('Edit Profile', 'Edit modal can be wired to PUT /api/students/:id.');
+        setEditModalOpen(true);
     };
 
     const handleDelete = () => {
@@ -95,27 +152,36 @@ export function LeadDetailScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.safeArea} edges={['top']}>
-            <View style={styles.detailTopBar}>
-                <Pressable onPress={() => router.back()} style={styles.backBtn}>
-                    <ArrowLeft size={18} color={COLORS.textPrimary} />
-                    <Text style={styles.backBtnText}>Back</Text>
-                </Pressable>
-                <View style={styles.detailActions}>
-                    <PermissionGate permission="admissions.edit">
-                        <Pressable onPress={handleEdit} style={styles.iconActionBtn}>
-                            <Edit3 size={17} color={COLORS.textSecondary} />
+        <SafeAreaView style={styles.detailSafeArea} edges={['top']}>
+            <ScrollView
+                style={styles.detailScrollView}
+                contentContainerStyle={styles.detailScroll}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.detailTopBanner}>
+                    <View style={styles.detailTopBar}>
+                        <Pressable onPress={() => router.back()} style={styles.backBtn}>
+                            <ArrowLeft size={19} color={COLORS.textOnPrimary} />
+                            <Text style={styles.backBtnLightText}>Back</Text>
                         </Pressable>
-                    </PermissionGate>
-                    <PermissionGate permission="admissions.delete">
-                        <Pressable onPress={handleDelete} style={styles.dangerIconBtn}>
-                            <Trash2 size={17} color={COLORS.dangerText} />
-                        </Pressable>
-                    </PermissionGate>
+                        <View style={styles.detailActions}>
+                            <PermissionGate permission="admissions.edit">
+                                <Pressable onPress={handleEdit} style={styles.headerCircleAction}>
+                                    <Edit3 size={17} color={COLORS.textOnPrimary} />
+                                </Pressable>
+                            </PermissionGate>
+                            <PermissionGate permission="admissions.delete">
+                                <Pressable
+                                    onPress={handleDelete}
+                                    style={styles.dangerCircleAction}
+                                >
+                                    <Trash2 size={17} color="#FCA5A5" />
+                                </Pressable>
+                            </PermissionGate>
+                        </View>
+                    </View>
                 </View>
-            </View>
 
-            <ScrollView contentContainerStyle={styles.detailScroll} showsVerticalScrollIndicator={false}>
                 {isLoading ? (
                     <SoftCard>
                         <SkeletonBox width="70%" height={22} />
@@ -131,20 +197,47 @@ export function LeadDetailScreen() {
                     </SoftCard>
                 ) : (
                     <>
-                        <SoftCard style={styles.detailHeaderCard}>
-                            <View style={styles.detailHeaderTop}>
-                                <View style={styles.regBadge}>
-                                    <Text style={styles.regBadgeText}>{record.regNo || '—'}</Text>
-                                </View>
-                                <View style={styles.statusPill}>
-                                    <Text style={styles.statusPillText}>{record.status || 'Active'}</Text>
-                                </View>
+                        <View style={styles.detailIdentityCard}>
+                            <View style={styles.detailAvatar}>
+                                {resolvePhotoUri(record.photoUrl || record.photo_url) ? (
+                                    <Image
+                                        source={{
+                                            uri: resolvePhotoUri(
+                                                record.photoUrl || record.photo_url
+                                            )
+                                        }}
+                                        style={styles.detailAvatarImg}
+                                        resizeMode="cover"
+                                    />
+                                ) : (
+                                    <Text style={styles.detailAvatarText}>
+                                        {getInitials(record.studentName)}
+                                    </Text>
+                                )}
                             </View>
+
                             <Text style={styles.detailName}>{record.studentName}</Text>
                             {Boolean(record.studentNameUrdu) && (
-                                <Text style={styles.detailUrduName}>{record.studentNameUrdu}</Text>
+                                <Text style={styles.detailUrduName}>
+                                    {record.studentNameUrdu}
+                                </Text>
                             )}
-                        </SoftCard>
+
+                            <View style={styles.detailInlineMeta}>
+                                <Building2 size={14} color={COLORS.textMuted} />
+                                <Text style={styles.detailRegText}>
+                                    {record.darja || record.sectionName || 'General'}
+                                </Text>
+                                <Text style={styles.detailRegText}>•</Text>
+                                <Text style={styles.detailRegText}>
+                                    {record.regNo || '—'}
+                                </Text>
+                                <Text style={styles.detailRegText}>•</Text>
+                                <Text style={styles.detailStatusText}>
+                                    {record.status || 'Active'}
+                                </Text>
+                            </View>
+                        </View>
 
                         {Boolean(record.parentPhone) && (
                             <View style={styles.contactActionsRow}>
@@ -159,45 +252,243 @@ export function LeadDetailScreen() {
                             </View>
                         )}
 
-                        <SoftCard delay={60}>
-                            <View style={styles.detailRow}>
-                                <Text style={styles.detailLabel}>Father Name</Text>
-                                <Text style={styles.detailValue}>{record.fatherName || '—'}</Text>
-                            </View>
-                            <View style={styles.detailRow}>
-                                <Text style={styles.detailLabel}>Campus</Text>
-                                <Text style={styles.detailValue}>{record.instituteName || '—'}</Text>
-                            </View>
-                            <View style={styles.detailRow}>
-                                <Text style={styles.detailLabel}>Section</Text>
-                                <Text style={styles.detailValue}>{record.sectionName || 'Direct Campus'}</Text>
-                            </View>
-                            <View style={styles.detailRow}>
-                                <Text style={styles.detailLabel}>Class / Darja</Text>
-                                <Text style={styles.detailValue}>{record.darja || '—'}</Text>
-                            </View>
-                            <View style={styles.detailRow}>
-                                <Text style={styles.detailLabel}>Assigned Teacher</Text>
-                                <Text style={styles.detailValue}>{record.assignedTeacherName || 'Unassigned'}</Text>
-                            </View>
-                            <View style={styles.detailRow}>
-                                <Text style={styles.detailLabel}>Parent Phone</Text>
-                                <Text style={styles.detailValue}>{record.parentPhone || '—'}</Text>
-                            </View>
-                            <View style={styles.detailRow}>
-                                <Text style={styles.detailLabel}>B-Form / CNIC</Text>
-                                <Text style={styles.detailValue}>{record.nic || '—'}</Text>
-                            </View>
-                            <View style={[styles.detailRow, styles.detailRowLast]}>
-                                <Text style={styles.detailLabel}>Admission Date</Text>
-                                <Text style={styles.detailValue}>
-                                    {formatDdMmmYyyy(record.admissionDate)}
+                        <View style={styles.segmentRow}>
+                            <Pressable
+                                onPress={() => {
+                                    Haptics.selectionAsync().catch(() => {});
+                                    setActiveTab('details');
+                                }}
+                                style={[
+                                    styles.segmentBtn,
+                                    activeTab === 'details' && styles.segmentBtnActive
+                                ]}
+                            >
+                                <User
+                                    size={15}
+                                    color={
+                                        activeTab === 'details'
+                                            ? COLORS.primary
+                                            : COLORS.textMuted
+                                    }
+                                />
+                                <Text
+                                    style={[
+                                        styles.segmentText,
+                                        activeTab === 'details' && styles.segmentTextActive
+                                    ]}
+                                >
+                                    Details
                                 </Text>
-                            </View>
-                        </SoftCard>
+                            </Pressable>
+
+                            <Pressable
+                                onPress={() => {
+                                    Haptics.selectionAsync().catch(() => {});
+                                    setActiveTab('history');
+                                }}
+                                style={[
+                                    styles.segmentBtn,
+                                    activeTab === 'history' && styles.segmentBtnActive
+                                ]}
+                            >
+                                <History
+                                    size={15}
+                                    color={
+                                        activeTab === 'history'
+                                            ? COLORS.primary
+                                            : COLORS.textMuted
+                                    }
+                                />
+                                <Text
+                                    style={[
+                                        styles.segmentText,
+                                        activeTab === 'history' && styles.segmentTextActive
+                                    ]}
+                                >
+                                    Assignment History
+                                </Text>
+                            </Pressable>
+                        </View>
+
+                        {activeTab === 'details' ? (
+                            <>
+                                <SoftCard delay={40}>
+                                    <View style={styles.detailSectionHeader}>
+                                        <GraduationCap size={17} color={COLORS.primary} />
+                                        <Text style={styles.detailSectionTitle}>
+                                            Academic Placement
+                                        </Text>
+                                    </View>
+                                    <View style={styles.detailRow}>
+                                        <View style={styles.detailRowLeft}>
+                                            <Building2 size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Campus</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>
+                                            {record.instituteName || '—'}
+                                        </Text>
+                                    </View>
+                                    <View style={styles.detailRow}>
+                                        <View style={styles.detailRowLeft}>
+                                            <Layers size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Section</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>
+                                            {record.sectionName || 'Direct Campus'}
+                                        </Text>
+                                    </View>
+                                    <View style={styles.detailRow}>
+                                        <View style={styles.detailRowLeft}>
+                                            <BookOpen size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Class / Darja</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>{record.darja || '—'}</Text>
+                                    </View>
+                                    <View style={styles.detailRow}>
+                                        <View style={styles.detailRowLeft}>
+                                            <Clock size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Admission Type</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>
+                                            {record.admissionType || '—'}
+                                        </Text>
+                                    </View>
+                                    <View style={styles.detailRow}>
+                                        <View style={styles.detailRowLeft}>
+                                            <UserCheck size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Assigned Teacher</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>
+                                            {record.assignedTeacherName || 'Unassigned'}
+                                        </Text>
+                                    </View>
+                                    <View style={[styles.detailRow, styles.detailRowLast]}>
+                                        <View style={styles.detailRowLeft}>
+                                            <Calendar size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Admission Date</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>
+                                            {formatDdMmmYyyy(record.admissionDate)}
+                                        </Text>
+                                    </View>
+                                </SoftCard>
+
+                                <SoftCard delay={80}>
+                                    <View style={styles.detailSectionHeader}>
+                                        <Users size={17} color={COLORS.primary} />
+                                        <Text style={styles.detailSectionTitle}>
+                                            Guardian &amp; Contact
+                                        </Text>
+                                    </View>
+                                    <View style={styles.detailRow}>
+                                        <View style={styles.detailRowLeft}>
+                                            <User size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Father Name</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>
+                                            {record.fatherName || '—'}
+                                        </Text>
+                                    </View>
+                                    <View style={styles.detailRow}>
+                                        <View style={styles.detailRowLeft}>
+                                            <Phone size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Parent Phone</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>
+                                            {record.parentPhone || '—'}
+                                        </Text>
+                                    </View>
+                                    <View style={styles.detailRow}>
+                                        <View style={styles.detailRowLeft}>
+                                            <CreditCard size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>B-Form / CNIC</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>{record.nic || '—'}</Text>
+                                    </View>
+                                    <View style={[styles.detailRow, styles.detailRowLast]}>
+                                        <View style={styles.detailRowLeft}>
+                                            <MapPin size={15} color={COLORS.textMuted} />
+                                            <Text style={styles.detailLabel}>Address</Text>
+                                        </View>
+                                        <Text style={styles.detailValue}>
+                                            {record.address || '—'}
+                                        </Text>
+                                    </View>
+                                </SoftCard>
+                            </>
+                        ) : isLoadingHistory ? (
+                            <SoftCard>
+                                <SkeletonBox width="60%" height={14} />
+                                <SkeletonBox
+                                    width="85%"
+                                    height={12}
+                                    style={styles.skeletonGap}
+                                />
+                            </SoftCard>
+                        ) : historyList.length === 0 ? (
+                            <SoftCard style={styles.historyEmptyCard}>
+                                <History size={24} color={COLORS.textMuted} />
+                                <Text style={styles.emptyTitle}>No class or teacher changes</Text>
+                                <Text style={styles.emptySub}>
+                                    Class and teacher transfer records will appear here.
+                                </Text>
+                            </SoftCard>
+                        ) : (
+                            historyList.map((item, idx) => (
+                                <SoftCard
+                                    key={String(item.id || idx)}
+                                    style={styles.historyItemCard}
+                                >
+                                    <View style={styles.historyTopRow}>
+                                        <View style={styles.historyBadge}>
+                                            <Text style={styles.historyBadgeText}>
+                                                {item.changeType || 'Assignment Update'}
+                                            </Text>
+                                        </View>
+                                        <Text style={styles.historyDate}>
+                                            {formatDdMmmYyyy(item.createdAt || item.created_at)}
+                                        </Text>
+                                    </View>
+                                    {Boolean(item.previousDarja || item.newDarja) && (
+                                        <Text style={styles.historyChangeLine}>
+                                            Class: {item.previousDarja || '—'} →{' '}
+                                            {item.newDarja || '—'}
+                                        </Text>
+                                    )}
+                                    {Boolean(
+                                        item.previousTeacherName || item.newTeacherName
+                                    ) && (
+                                        <Text style={styles.historyChangeLine}>
+                                            Teacher: {item.previousTeacherName || 'Unassigned'} →{' '}
+                                            {item.newTeacherName || 'Unassigned'}
+                                        </Text>
+                                    )}
+                                    {Boolean(item.changeReason) && (
+                                        <Text style={styles.historyMetaText}>
+                                            Reason: {item.changeReason}
+                                        </Text>
+                                    )}
+                                    {Boolean(item.changedByName) && (
+                                        <Text style={styles.historyMetaText}>
+                                            Updated by: {item.changedByName}
+                                        </Text>
+                                    )}
+                                </SoftCard>
+                            ))
+                        )}
                     </>
                 )}
             </ScrollView>
+
+            <StudentFormModal
+                visible={editModalOpen}
+                student={record}
+                onClose={() => setEditModalOpen(false)}
+                onSuccess={(updated) => {
+                    setRecord(updated);
+                    if (activeTab === 'history') loadHistory();
+                }}
+            />
         </SafeAreaView>
     );
 }

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
     View,
     Text,
+    Image,
     FlatList,
     Pressable,
     RefreshControl,
@@ -17,16 +18,18 @@ import {
     Phone,
     BookOpen,
     GraduationCap,
-    Filter
+    Filter,
+    ChevronRight
 } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
-import { apiClient } from '../../api/apiClient';
+import { API_BASE_URL, apiClient } from '../../api/apiClient';
 import { PermissionGate } from '../../components/PermissionGate';
 import { SoftCard } from '../../components/SoftCard/SoftCard';
 import { SkeletonBox } from '../../components/Skeleton/SkeletonBox';
 import { FloatingInput } from '../../components/FloatingInput/FloatingInput';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
+import { StudentFormModal } from './StudentFormModal';
 import { COLORS, MOTION } from '../../theme/theme.styles';
 import { styles } from './leads.styles';
 
@@ -37,15 +40,37 @@ const FILTER_OPTIONS = [
     { value: 'Juz Waqti', label: 'Juz Waqti' }
 ];
 
+function resolvePhotoUri(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return null;
+    if (/^(https?:\/\/|data:image\/|file:\/\/)/i.test(trimmed)) return trimmed;
+    const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${API_BASE_URL}${cleanPath}`;
+}
+
+function getInitials(name) {
+    if (!name) return 'ST';
+    return String(name)
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase();
+}
+
 export function LeadsScreen() {
     const router = useRouter();
     const { selectedInstituteId } = useAuth();
 
     const [records, setRecords] = useState([]);
+    const [failedPhotos, setFailedPhotos] = useState({});
     const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState('all');
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [createModalOpen, setCreateModalOpen] = useState(false);
 
     const fetchRecords = useCallback(
         async (isRefresh = false) => {
@@ -67,9 +92,11 @@ export function LeadsScreen() {
         [selectedInstituteId]
     );
 
-    useEffect(() => {
-        fetchRecords(false);
-    }, [fetchRecords]);
+    useFocusEffect(
+        useCallback(() => {
+            fetchRecords(false);
+        }, [fetchRecords])
+    );
 
     const filteredRecords = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
@@ -94,7 +121,7 @@ export function LeadsScreen() {
 
     const handleCreatePress = () => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-        Alert.alert('New Record', 'Create form can be connected to POST /api/students.');
+        setCreateModalOpen(true);
     };
 
     const handleExportPress = () => {
@@ -105,48 +132,69 @@ export function LeadsScreen() {
         );
     };
 
-    const renderItem = ({ item, index }) => (
-        <SoftCard
-            delay={Math.min(index, 8) * MOTION.staggerDelay}
-            onPress={() => router.push(`/leads/${item.id}`)}
-        >
-            <View style={styles.leadCardTop}>
-                <View style={styles.leadIdentity}>
-                    <Text style={styles.leadName} numberOfLines={1}>
-                        {item.studentName || 'Unnamed'}
-                    </Text>
-                    <Text style={styles.leadSub} numberOfLines={1}>
-                        {item.fatherName ? `S/O ${item.fatherName}` : item.instituteName || '—'}
-                    </Text>
-                </View>
-                <View style={styles.regBadge}>
-                    <Text style={styles.regBadgeText}>{item.regNo || '—'}</Text>
-                </View>
-            </View>
+    const renderItem = ({ item, index }) => {
+        const photoUri = resolvePhotoUri(item.photoUrl || item.photo_url);
+        const key = String(item.id || item.regNo);
+        const showPhoto = Boolean(photoUri) && !failedPhotos[key];
 
-            <View style={styles.leadMetaRow}>
-                <View style={styles.metaItem}>
-                    <BookOpen size={13} color={COLORS.textMuted} />
-                    <Text style={styles.metaText}>{item.darja || 'General'}</Text>
+        return (
+            <SoftCard
+                delay={Math.min(index, 8) * MOTION.staggerDelay}
+                onPress={() => router.push(`/leads/${item.id}`)}
+            >
+                <View style={styles.leadCardTop}>
+                    <View style={styles.leadAvatar}>
+                        {showPhoto ? (
+                            <Image
+                                source={{ uri: photoUri }}
+                                style={styles.leadAvatarImg}
+                                resizeMode="cover"
+                                onError={() =>
+                                    setFailedPhotos((prev) => ({ ...prev, [key]: true }))
+                                }
+                            />
+                        ) : (
+                            <Text style={styles.leadAvatarText}>
+                                {getInitials(item.studentName)}
+                            </Text>
+                        )}
+                    </View>
+                    <View style={styles.leadIdentity}>
+                        <Text style={styles.leadName} numberOfLines={1}>
+                            {item.studentName || 'Unnamed'}
+                        </Text>
+                        <Text style={styles.leadSub} numberOfLines={1}>
+                            {item.fatherName
+                                ? `S/O ${item.fatherName}`
+                                : item.instituteName || '—'}
+                        </Text>
+                    </View>
+                    <ChevronRight size={17} color={COLORS.textMuted} />
                 </View>
-                <View style={styles.metaItem}>
-                    <Phone size={13} color={COLORS.textMuted} />
-                    <Text style={styles.metaText}>{item.parentPhone || '—'}</Text>
+
+                <View style={styles.leadMetaRow}>
+                    <View style={styles.metaItem}>
+                        <BookOpen size={13} color={COLORS.primary} />
+                        <Text style={styles.metaText}>
+                            {item.darja || item.sectionName || 'General'}
+                        </Text>
+                    </View>
+                    <View style={styles.metaItem}>
+                        <Phone size={13} color={COLORS.textMuted} />
+                        <Text style={styles.metaText}>{item.parentPhone || '—'}</Text>
+                    </View>
                 </View>
-                <View style={styles.statusPill}>
-                    <Text style={styles.statusPillText}>{item.status || 'Active'}</Text>
-                </View>
-            </View>
-        </SoftCard>
-    );
+            </SoftCard>
+        );
+    };
 
     return (
         <SafeAreaView style={styles.safeArea} edges={['top']}>
             <View style={styles.headerBar}>
                 <View>
-                    <Text style={styles.headerTitle}>Students &amp; Leads</Text>
+                    <Text style={styles.headerTitle}>Enrolled Students</Text>
                     <Text style={styles.headerCount}>
-                        {filteredRecords.length} record{filteredRecords.length === 1 ? '' : 's'}
+                        {filteredRecords.length} student{filteredRecords.length === 1 ? '' : 's'}
                     </Text>
                 </View>
                 <View style={styles.headerActions}>
@@ -158,7 +206,7 @@ export function LeadsScreen() {
                     <PermissionGate permission="admissions.create">
                         <Pressable onPress={handleCreatePress} style={styles.primaryActionBtn}>
                             <Plus size={16} color={COLORS.textOnPrimary} />
-                            <Text style={styles.primaryActionText}>Add</Text>
+                            <Text style={styles.primaryActionText}>New</Text>
                         </Pressable>
                     </PermissionGate>
                 </View>
@@ -230,6 +278,12 @@ export function LeadsScreen() {
                     }
                 />
             )}
+
+            <StudentFormModal
+                visible={createModalOpen}
+                onClose={() => setCreateModalOpen(false)}
+                onSuccess={() => fetchRecords(true)}
+            />
         </SafeAreaView>
     );
 }

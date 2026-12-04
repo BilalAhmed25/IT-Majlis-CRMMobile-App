@@ -115,19 +115,40 @@ export const styles = StyleSheet.create({
     },
     leadCardTop: {
         flexDirection: 'row',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'space-between',
-        gap: SPACING.sm
+        gap: SPACING.md
+    },
+    leadAvatar: {
+        width: 46,
+        height: 46,
+        borderRadius: RADII.pill,
+        backgroundColor: COLORS.primarySoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden'
+    },
+    leadAvatarImg: {
+        width: '100%',
+        height: '100%'
+    },
+    leadAvatarText: {
+        fontFamily: FONTS.bold,
+        fontSize: 15,
+        color: COLORS.primary
     },
     leadIdentity: {
         flex: 1
     },
     leadName: {
-        ...TYPOGRAPHY.h3
+        fontFamily: FONTS.bold,
+        fontSize: 15,
+        lineHeight: 20,
+        color: COLORS.textPrimary
     },
     leadSub: {
         ...TYPOGRAPHY.caption,
-        marginTop: 2
+        marginTop: 1
     },
     regBadge: {
         paddingHorizontal: SPACING.sm,
@@ -196,12 +217,31 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
         marginTop: SPACING.xs
     },
+    detailSafeArea: {
+        flex: 1,
+        backgroundColor: '#053822'
+    },
+    detailScrollView: {
+        flex: 1,
+        backgroundColor: COLORS.canvas
+    },
+    detailScroll: {
+        paddingHorizontal: SPACING.lg,
+        paddingTop: 0,
+        paddingBottom: SPACING.xxxl,
+        gap: SPACING.md
+    },
+    detailTopBanner: {
+        backgroundColor: '#053822',
+        marginHorizontal: -SPACING.lg,
+        paddingBottom: 68
+    },
     detailTopBar: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: SPACING.lg,
-        paddingVertical: SPACING.md
+        paddingVertical: SPACING.sm
     },
     backBtn: {
         flexDirection: 'row',
@@ -210,59 +250,125 @@ export const styles = StyleSheet.create({
         paddingVertical: 6,
         paddingRight: SPACING.md
     },
-    backBtnText: {
+    backBtnLightText: {
         fontFamily: FONTS.semiBold,
-        fontSize: 14,
-        color: COLORS.textPrimary
+        fontSize: 15,
+        color: COLORS.textOnPrimary
     },
     detailActions: {
         flexDirection: 'row',
+        alignItems: 'center',
         gap: SPACING.sm
     },
-    dangerIconBtn: {
-        width: 38,
-        height: 38,
-        borderRadius: RADII.md,
-        backgroundColor: COLORS.dangerBg,
-        borderWidth: 1,
-        borderColor: COLORS.dangerBorder,
+    headerCircleAction: {
+        width: 36,
+        height: 36,
+        borderRadius: RADII.pill,
+        backgroundColor: 'rgba(255, 255, 255, 0.16)',
         alignItems: 'center',
         justifyContent: 'center'
     },
-    detailScroll: {
-        paddingHorizontal: SPACING.lg,
-        paddingBottom: SPACING.xxxl,
-        gap: SPACING.md
-    },
-    detailHeaderCard: {
-        gap: SPACING.xs
-    },
-    detailHeaderTop: {
-        flexDirection: 'row',
+    dangerCircleAction: {
+        width: 36,
+        height: 36,
+        borderRadius: RADII.pill,
+        backgroundColor: 'rgba(239, 68, 68, 0.22)',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: SPACING.xs
+        justifyContent: 'center'
+    },
+    detailIdentityCard: {
+        backgroundColor: COLORS.surface,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        paddingHorizontal: SPACING.lg,
+        paddingBottom: SPACING.lg,
+        alignItems: 'center',
+        marginTop: -52
+    },
+    detailAvatar: {
+        width: 140,
+        height: 140,
+        borderRadius: RADII.pill,
+        backgroundColor: COLORS.primarySoft,
+        borderWidth: 4,
+        borderColor: COLORS.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
+        marginTop: -62,
+        marginBottom: SPACING.sm
+    },
+    detailAvatarImg: {
+        width: '100%',
+        height: '100%'
+    },
+    detailAvatarText: {
+        fontFamily: FONTS.bold,
+        fontSize: 36,
+        color: COLORS.primary
     },
     detailName: {
-        ...TYPOGRAPHY.h1
+        fontFamily: FONTS.bold,
+        fontSize: 20,
+        lineHeight: 23,
+        color: COLORS.textPrimary,
+        textAlign: 'center',
+        includeFontPadding: false
     },
     detailUrduName: {
         fontFamily: FONTS.semiBold,
         fontSize: 16,
+        lineHeight: 22,
         color: COLORS.textSecondary,
-        marginTop: 2
+        marginTop: 0,
+        textAlign: 'center',
+        includeFontPadding: false
+    },
+    detailInlineMeta: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexWrap: 'wrap',
+        gap: 6,
+        marginTop: 4
+    },
+    detailRegText: {
+        fontFamily: FONTS.medium,
+        fontSize: 13,
+        color: COLORS.textMuted,
+        ...TYPOGRAPHY.tabular
+    },
+    detailStatusText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 13,
+        color: COLORS.primary
+    },
+    detailSectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.sm,
+        marginBottom: SPACING.sm
+    },
+    detailSectionTitle: {
+        ...TYPOGRAPHY.h3
     },
     detailRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: SPACING.sm,
+        paddingVertical: 11,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.borderSubtle
     },
     detailRowLast: {
         borderBottomWidth: 0,
-        paddingBottom: 0
+        paddingBottom: 2
+    },
+    detailRowLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.sm
     },
     detailLabel: {
         ...TYPOGRAPHY.caption
@@ -295,5 +401,73 @@ export const styles = StyleSheet.create({
         fontFamily: FONTS.semiBold,
         fontSize: 13,
         color: COLORS.textPrimary
+    },
+    segmentRow: {
+        flexDirection: 'row',
+        backgroundColor: COLORS.surfaceMuted,
+        borderRadius: RADII.pill,
+        padding: 4,
+        gap: 4
+    },
+    segmentBtn: {
+        flex: 1,
+        height: 36,
+        borderRadius: RADII.pill,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6
+    },
+    segmentBtnActive: {
+        backgroundColor: COLORS.surface,
+        borderWidth: 1,
+        borderColor: COLORS.borderSubtle
+    },
+    segmentText: {
+        fontFamily: FONTS.medium,
+        fontSize: 13,
+        color: COLORS.textMuted
+    },
+    segmentTextActive: {
+        fontFamily: FONTS.semiBold,
+        color: COLORS.primary
+    },
+    historyItemCard: {
+        gap: SPACING.xs
+    },
+    historyTopRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: SPACING.sm
+    },
+    historyBadge: {
+        paddingHorizontal: SPACING.sm,
+        paddingVertical: 3,
+        borderRadius: RADII.pill,
+        backgroundColor: COLORS.primarySoft
+    },
+    historyBadgeText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 11,
+        color: COLORS.primary
+    },
+    historyDate: {
+        ...TYPOGRAPHY.caption,
+        ...TYPOGRAPHY.tabular
+    },
+    historyChangeLine: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 13,
+        color: COLORS.textPrimary,
+        marginTop: 2
+    },
+    historyMetaText: {
+        ...TYPOGRAPHY.caption
+    },
+    historyEmptyCard: {
+        alignItems: 'center',
+        paddingVertical: SPACING.xl,
+        gap: SPACING.xs
     }
 });

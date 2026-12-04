@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS } from '../src/theme/theme.styles';
+import { COLORS } from './theme.styles';
 
 export const styles = StyleSheet.create({
     gestureRoot: {
