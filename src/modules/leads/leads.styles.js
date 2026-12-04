@@ -113,20 +113,34 @@ export const styles = StyleSheet.create({
         paddingBottom: SPACING.xxxl,
         gap: SPACING.sm
     },
-    leadCardTop: {
-        flexDirection: 'row',
-        alignItems: 'center',
+    gridRow: {
         justifyContent: 'space-between',
-        gap: SPACING.md
+        gap: SPACING.sm
     },
-    leadAvatar: {
-        width: 46,
-        height: 46,
+    gridCardWrap: {
+        flex: 1,
+        maxWidth: '48.8%'
+    },
+    gridCard: {
+        backgroundColor: COLORS.surface,
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        paddingHorizontal: SPACING.sm,
+        paddingVertical: SPACING.md,
+        alignItems: 'center'
+    },
+    gridAvatar: {
+        width: 64,
+        height: 64,
         borderRadius: RADII.pill,
         backgroundColor: COLORS.primarySoft,
+        borderWidth: 1,
+        borderColor: COLORS.primaryBorder,
         alignItems: 'center',
         justifyContent: 'center',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        marginBottom: SPACING.sm
     },
     leadAvatarImg: {
         width: '100%',
@@ -134,52 +148,46 @@ export const styles = StyleSheet.create({
     },
     leadAvatarText: {
         fontFamily: FONTS.bold,
-        fontSize: 15,
+        fontSize: 20,
         color: COLORS.primary
-    },
-    leadIdentity: {
-        flex: 1
     },
     leadName: {
         fontFamily: FONTS.bold,
         fontSize: 15,
         lineHeight: 20,
-        color: COLORS.textPrimary
+        color: COLORS.textPrimary,
+        textAlign: 'center',
+        includeFontPadding: false
     },
     leadSub: {
         ...TYPOGRAPHY.caption,
-        marginTop: 1
+        fontSize: 12,
+        lineHeight: 16,
+        marginTop: 1,
+        textAlign: 'center',
+        includeFontPadding: false
     },
-    regBadge: {
-        paddingHorizontal: SPACING.sm,
-        paddingVertical: 3,
-        borderRadius: RADII.xs,
-        backgroundColor: COLORS.primarySoft,
-        borderWidth: 1,
-        borderColor: COLORS.primaryBorder
-    },
-    regBadgeText: {
-        fontFamily: FONTS.bold,
-        fontSize: 11,
-        color: COLORS.primary,
-        ...TYPOGRAPHY.tabular
-    },
-    leadMetaRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginTop: SPACING.md,
-        paddingTop: SPACING.sm,
+    gridFooter: {
+        width: '100%',
+        marginTop: 6,
+        paddingTop: 6,
         borderTopWidth: 1,
-        borderTopColor: COLORS.borderSubtle
+        borderTopColor: COLORS.borderSubtle,
+        alignItems: 'center',
+        gap: 2
     },
     metaItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 5
+        paddingBottom: 2,
+        gap: 4
     },
     metaText: {
-        ...TYPOGRAPHY.caption,
+        fontFamily: FONTS.medium,
+        fontSize: 12,
+        lineHeight: 16,
+        color: COLORS.textMuted,
+        includeFontPadding: false,
         ...TYPOGRAPHY.tabular
     },
     statusPill: {
@@ -197,11 +205,27 @@ export const styles = StyleSheet.create({
     },
     skeletonList: {
         paddingHorizontal: SPACING.lg,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
         gap: SPACING.sm,
-        marginTop: SPACING.sm
+        marginTop: SPACING.xs
+    },
+    skeletonGridCard: {
+        width: '48.8%',
+        backgroundColor: COLORS.surface,
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        paddingHorizontal: SPACING.sm,
+        paddingVertical: SPACING.md,
+        alignItems: 'center'
     },
     skeletonGap: {
         marginTop: SPACING.sm
+    },
+    skeletonGapSm: {
+        marginTop: 5
     },
     emptyContainer: {
         alignItems: 'center',
@@ -371,7 +395,7 @@ export const styles = StyleSheet.create({
         gap: SPACING.sm
     },
     detailLabel: {
-        ...TYPOGRAPHY.caption
+        ...TYPOGRAPHY.caption,
     },
     detailValue: {
         ...TYPOGRAPHY.bodyMedium,

@@ -9,6 +9,12 @@ import {
     Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withTiming,
+    Easing
+} from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import {
     Search,
@@ -16,10 +22,8 @@ import {
     Plus,
     Download,
     Phone,
-    BookOpen,
     GraduationCap,
-    Filter,
-    ChevronRight
+    Filter
 } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
@@ -58,6 +62,70 @@ function getInitials(name) {
         .map((w) => w[0])
         .join('')
         .toUpperCase();
+}
+
+function StudentGridCard({ item, photoUri, showPhoto, onImageError, onPress }) {
+    const scale = useSharedValue(1);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: scale.value }]
+    }));
+
+    return (
+        <Animated.View style={[styles.gridCardWrap, animatedStyle]}>
+            <Pressable
+                onPressIn={() => {
+                    scale.value = withTiming(0.96, {
+                        duration: 85,
+                        easing: Easing.out(Easing.quad)
+                    });
+                }}
+                onPressOut={() => {
+                    scale.value = withTiming(1, {
+                        duration: 110,
+                        easing: Easing.out(Easing.quad)
+                    });
+                }}
+                onPress={onPress}
+                style={styles.gridCard}
+            >
+                <View style={styles.gridAvatar}>
+                    {showPhoto ? (
+                        <Image
+                            source={{ uri: photoUri }}
+                            style={styles.leadAvatarImg}
+                            resizeMode="cover"
+                            onError={onImageError}
+                        />
+                    ) : (
+                        <Text style={styles.leadAvatarText}>
+                            {getInitials(item.studentName)}
+                        </Text>
+                    )}
+                </View>
+
+                <Text style={styles.leadName} numberOfLines={1}>
+                    {item.studentName || 'Unnamed'}
+                </Text>
+                <Text style={styles.leadSub} numberOfLines={1}>
+                    {item.fatherName ? `S/O ${item.fatherName}` : item.instituteName || '—'}
+                </Text>
+
+                <View style={styles.gridFooter}>
+                    <Text style={styles.metaText} numberOfLines={1}>
+                        {item.darja || item.sectionName || 'General'}
+                        {item.admissionType ? ` • ${item.admissionType}` : ''}
+                    </Text>
+                    <View style={styles.metaItem}>
+                        <Phone size={11} color={COLORS.textMuted} />
+                        <Text style={styles.metaText} numberOfLines={1}>
+                            {item.parentPhone || '—'}
+                        </Text>
+                    </View>
+                </View>
+            </Pressable>
+        </Animated.View>
+    );
 }
 
 export function LeadsScreen() {
@@ -132,59 +200,24 @@ export function LeadsScreen() {
         );
     };
 
-    const renderItem = ({ item, index }) => {
+    const renderItem = ({ item }) => {
         const photoUri = resolvePhotoUri(item.photoUrl || item.photo_url);
         const key = String(item.id || item.regNo);
         const showPhoto = Boolean(photoUri) && !failedPhotos[key];
 
         return (
-            <SoftCard
-                delay={Math.min(index, 8) * MOTION.staggerDelay}
-                onPress={() => router.push(`/leads/${item.id}`)}
-            >
-                <View style={styles.leadCardTop}>
-                    <View style={styles.leadAvatar}>
-                        {showPhoto ? (
-                            <Image
-                                source={{ uri: photoUri }}
-                                style={styles.leadAvatarImg}
-                                resizeMode="cover"
-                                onError={() =>
-                                    setFailedPhotos((prev) => ({ ...prev, [key]: true }))
-                                }
-                            />
-                        ) : (
-                            <Text style={styles.leadAvatarText}>
-                                {getInitials(item.studentName)}
-                            </Text>
-                        )}
-                    </View>
-                    <View style={styles.leadIdentity}>
-                        <Text style={styles.leadName} numberOfLines={1}>
-                            {item.studentName || 'Unnamed'}
-                        </Text>
-                        <Text style={styles.leadSub} numberOfLines={1}>
-                            {item.fatherName
-                                ? `S/O ${item.fatherName}`
-                                : item.instituteName || '—'}
-                        </Text>
-                    </View>
-                    <ChevronRight size={17} color={COLORS.textMuted} />
-                </View>
-
-                <View style={styles.leadMetaRow}>
-                    <View style={styles.metaItem}>
-                        <BookOpen size={13} color={COLORS.primary} />
-                        <Text style={styles.metaText}>
-                            {item.darja || item.sectionName || 'General'}
-                        </Text>
-                    </View>
-                    <View style={styles.metaItem}>
-                        <Phone size={13} color={COLORS.textMuted} />
-                        <Text style={styles.metaText}>{item.parentPhone || '—'}</Text>
-                    </View>
-                </View>
-            </SoftCard>
+            <StudentGridCard
+                item={item}
+                photoUri={photoUri}
+                showPhoto={showPhoto}
+                onImageError={() =>
+                    setFailedPhotos((prev) => ({ ...prev, [key]: true }))
+                }
+                onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    router.push(`/leads/${item.id}`);
+                }}
+            />
         );
     };
 
@@ -245,12 +278,14 @@ export function LeadsScreen() {
 
             {isLoading ? (
                 <View style={styles.skeletonList}>
-                    {[0, 1, 2, 3, 4].map((idx) => (
-                        <SoftCard key={idx} delay={idx * MOTION.staggerDelay}>
-                            <SkeletonBox width="62%" height={16} />
-                            <SkeletonBox width="40%" height={12} style={styles.skeletonGap} />
-                            <SkeletonBox width="90%" height={12} style={styles.skeletonGap} />
-                        </SoftCard>
+                    {[0, 1, 2, 3, 4, 5].map((idx) => (
+                        <View key={idx} style={styles.skeletonGridCard}>
+                            <SkeletonBox width={64} height={64} borderRadius={999} />
+                            <SkeletonBox width="78%" height={14} style={styles.skeletonGap} />
+                            <SkeletonBox width="56%" height={11} style={styles.skeletonGapSm} />
+                            <SkeletonBox width="84%" height={11} style={styles.skeletonGap} />
+                            <SkeletonBox width="66%" height={11} style={styles.skeletonGapSm} />
+                        </View>
                     ))}
                 </View>
             ) : (
@@ -258,6 +293,8 @@ export function LeadsScreen() {
                     data={filteredRecords}
                     keyExtractor={(item) => String(item.id || item.regNo)}
                     renderItem={renderItem}
+                    numColumns={2}
+                    columnWrapperStyle={styles.gridRow}
                     contentContainerStyle={styles.listContent}
                     showsVerticalScrollIndicator={false}
                     refreshControl={

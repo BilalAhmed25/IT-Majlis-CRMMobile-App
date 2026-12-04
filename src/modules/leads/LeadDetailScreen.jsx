@@ -115,25 +115,25 @@ export function LeadDetailScreen() {
 
     const handleCall = () => {
         if (!record?.parentPhone) return;
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-        Linking.openURL(`tel:${record.parentPhone}`).catch(() => {});
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+        Linking.openURL(`tel:${record.parentPhone}`).catch(() => { });
     };
 
     const handleMessage = () => {
         if (!record?.parentPhone) return;
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
         const clean = String(record.parentPhone).replace(/\D/g, '').slice(-10);
-        Linking.openURL(`https://wa.me/92${clean}`).catch(() => {});
+        Linking.openURL(`https://wa.me/92${clean}`).catch(() => { });
     };
 
     const handleEdit = () => {
         if (!record) return;
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
         setEditModalOpen(true);
     };
 
     const handleDelete = () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => { });
         Alert.alert('Delete Record', 'Are you sure you want to remove this record?', [
             { text: 'Cancel', style: 'cancel' },
             {
@@ -255,7 +255,7 @@ export function LeadDetailScreen() {
                         <View style={styles.segmentRow}>
                             <Pressable
                                 onPress={() => {
-                                    Haptics.selectionAsync().catch(() => {});
+                                    Haptics.selectionAsync().catch(() => { });
                                     setActiveTab('details');
                                 }}
                                 style={[
@@ -283,7 +283,7 @@ export function LeadDetailScreen() {
 
                             <Pressable
                                 onPress={() => {
-                                    Haptics.selectionAsync().catch(() => {});
+                                    Haptics.selectionAsync().catch(() => { });
                                     setActiveTab('history');
                                 }}
                                 style={[
@@ -356,7 +356,7 @@ export function LeadDetailScreen() {
                                     <View style={styles.detailRow}>
                                         <View style={styles.detailRowLeft}>
                                             <UserCheck size={15} color={COLORS.textMuted} />
-                                            <Text style={styles.detailLabel}>Assigned Teacher</Text>
+                                            <Text style={styles.detailLabel}>Teacher</Text>
                                         </View>
                                         <Text style={styles.detailValue}>
                                             {record.assignedTeacherName || 'Unassigned'}
@@ -458,11 +458,11 @@ export function LeadDetailScreen() {
                                     {Boolean(
                                         item.previousTeacherName || item.newTeacherName
                                     ) && (
-                                        <Text style={styles.historyChangeLine}>
-                                            Teacher: {item.previousTeacherName || 'Unassigned'} →{' '}
-                                            {item.newTeacherName || 'Unassigned'}
-                                        </Text>
-                                    )}
+                                            <Text style={styles.historyChangeLine}>
+                                                Teacher: {item.previousTeacherName || 'Unassigned'} →{' '}
+                                                {item.newTeacherName || 'Unassigned'}
+                                            </Text>
+                                        )}
                                     {Boolean(item.changeReason) && (
                                         <Text style={styles.historyMetaText}>
                                             Reason: {item.changeReason}
