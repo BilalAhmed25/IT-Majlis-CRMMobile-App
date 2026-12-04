@@ -6,11 +6,11 @@ export const FONTS = {
 };
 
 export const COLORS = {
-    canvas: '#F6F7F9',
-    surface: '#FFFFFF',
-    surfaceMuted: '#F9FAFB',
-    border: '#E4E7EC',
-    borderSubtle: '#EAECF0',
+    canvas: '#F6F3EC',
+    surface: '#FCFBF7',
+    surfaceMuted: '#EFEBE2',
+    border: '#E4DFD4',
+    borderSubtle: '#EBE6DC',
     borderFocus: '#006837',
 
     primary: '#006837',
@@ -40,12 +40,12 @@ export const COLORS = {
     infoText: '#1D4ED8',
     infoBorder: '#C7D7FE',
 
-    neutralBg: '#F2F4F7',
-    neutralText: '#344054',
-    neutralBorder: '#E4E7EC',
+    neutralBg: '#ECE8DF',
+    neutralText: '#3D3A34',
+    neutralBorder: '#E4DFD4',
 
-    skeletonBase: '#EAECF0',
-    skeletonHighlight: '#F2F4F7'
+    skeletonBase: '#E7E2D8',
+    skeletonHighlight: '#F2EEE6'
 };
 
 export const SPACING = {

@@ -164,6 +164,21 @@ export function AuthProvider({ children }) {
         await AsyncStorage.setItem(STORAGE_KEYS.INSTITUTE, nextId);
     }, []);
 
+    const updateSession = useCallback(async (nextUser, nextToken = null) => {
+        if (nextToken) {
+            setSessionMemory({ token: nextToken });
+            setToken(nextToken);
+            await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, nextToken);
+        }
+        if (nextUser) {
+            setUser((prev) => {
+                const merged = { ...(prev || {}), ...nextUser, permissions: nextUser.permissions || prev?.permissions || [] };
+                AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(merged)).catch(() => {});
+                return merged;
+            });
+        }
+    }, []);
+
     const hasPermission = useCallback(
         (permission) => checkUserPermission(user, permission),
         [user]
@@ -182,6 +197,7 @@ export function AuthProvider({ children }) {
             login,
             logout,
             selectInstitute,
+            updateSession,
             hasPermission
         }),
         [
@@ -192,6 +208,7 @@ export function AuthProvider({ children }) {
             login,
             logout,
             selectInstitute,
+            updateSession,
             hasPermission
         ]
     );

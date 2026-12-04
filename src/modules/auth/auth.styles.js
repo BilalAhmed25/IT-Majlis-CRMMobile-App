@@ -2,44 +2,49 @@ import { StyleSheet } from 'react-native';
 import { COLORS, FONTS, RADII, SPACING, TYPOGRAPHY } from '../../theme/theme.styles';
 
 export const styles = StyleSheet.create({
-    safeArea: {
+    root: {
         flex: 1,
-        backgroundColor: COLORS.canvas
+        backgroundColor: COLORS.primary
+    },
+    heroArea: {
+        paddingTop: SPACING.md,
+        paddingBottom: SPACING.xxl,
+        paddingHorizontal: SPACING.xl,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    heroHeaderTitle: {
+        fontFamily: FONTS.bold,
+        fontSize: 18,
+        color: COLORS.textOnPrimary,
+        marginBottom: SPACING.xl
+    },
+    brandLogo: {
+        width: 112,
+        height: 112,
+        marginBottom: SPACING.sm
+    },
+    brandName: {
+        fontFamily: FONTS.bold,
+        fontSize: 20,
+        letterSpacing: -0.3,
+        color: COLORS.textOnPrimary
+    },
+    sheetContainer: {
+        flex: 1,
+        backgroundColor: COLORS.canvas,
+        borderTopLeftRadius: 32,
+        borderTopRightRadius: 32,
+        overflow: 'hidden'
     },
     keyboardView: {
         flex: 1
     },
-    scrollContent: {
+    sheetScrollContent: {
         flexGrow: 1,
-        justifyContent: 'center',
-        paddingHorizontal: SPACING.xl,
-        paddingVertical: SPACING.xxl
-    },
-    brandHeader: {
-        alignItems: 'center',
-        marginBottom: SPACING.xxl
-    },
-    brandLogo: {
-        width: 150,
-        height: 150,
-        marginBottom: SPACING.xxl
-    },
-    brandTitle: {
-        ...TYPOGRAPHY.h1,
-        textAlign: 'center'
-    },
-    brandSubtitle: {
-        ...TYPOGRAPHY.body,
-        color: COLORS.textMuted,
-        marginTop: SPACING.xs,
-        textAlign: 'center'
-    },
-    formCard: {
-        backgroundColor: COLORS.surface,
-        borderRadius: RADII.cardLg,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        padding: SPACING.xl
+        paddingHorizontal: SPACING.xxl,
+        paddingTop: SPACING.xxxl,
+        paddingBottom: SPACING.xxl
     },
     errorBanner: {
         flexDirection: 'row',
@@ -58,49 +63,79 @@ export const styles = StyleSheet.create({
         color: COLORS.dangerText,
         flex: 1
     },
-    fieldGroup: {
-        marginBottom: SPACING.lg
+    fieldsStack: {
+        gap: SPACING.lg,
+        marginBottom: SPACING.md
     },
-    fieldLabel: {
-        ...TYPOGRAPHY.label,
-        marginBottom: SPACING.xs
+    forgotLinkRow: {
+        alignItems: 'flex-end',
+        marginBottom: SPACING.xxl
     },
-    inputWrap: {
+    forgotLinkText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 13,
+        color: COLORS.primary
+    },
+    heroTopNav: {
+        width: '100%',
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: COLORS.surfaceMuted,
+        justifyContent: 'center',
+        position: 'relative',
+        marginBottom: SPACING.xl
+    },
+    heroBackBtn: {
+        position: 'absolute',
+        left: 0,
+        padding: SPACING.xs
+    },
+    heroHeaderTitleNoMargin: {
+        fontFamily: FONTS.bold,
+        fontSize: 18,
+        color: COLORS.textOnPrimary
+    },
+    successBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.sm,
+        backgroundColor: COLORS.successBg,
         borderWidth: 1,
-        borderColor: COLORS.border,
+        borderColor: COLORS.successBorder,
         borderRadius: RADII.md,
         paddingHorizontal: SPACING.md,
-        height: 48
+        paddingVertical: SPACING.sm,
+        marginBottom: SPACING.lg
     },
-    inputWrapFocused: {
-        borderColor: COLORS.borderFocus,
-        backgroundColor: COLORS.surface
+    successText: {
+        ...TYPOGRAPHY.caption,
+        color: COLORS.successText,
+        flex: 1
     },
-    inputIcon: {
-        marginRight: SPACING.sm
+    secondaryButton: {
+        height: 46,
+        borderRadius: RADII.pill,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: SPACING.md
     },
-    textInput: {
-        flex: 1,
-        fontSize: 15,
-        color: COLORS.textPrimary,
-        fontWeight: '500',
-        ...TYPOGRAPHY.tabular
+    secondaryButtonText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 14,
+        color: COLORS.textSecondary
     },
     eyeButton: {
         padding: SPACING.xs
     },
     submitButton: {
-        height: 50,
-        borderRadius: RADII.md,
+        height: 52,
+        borderRadius: RADII.pill,
         backgroundColor: COLORS.primary,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: SPACING.sm,
-        marginTop: SPACING.sm
+        gap: SPACING.sm
     },
     submitButtonDisabled: {
         opacity: 0.65
@@ -110,9 +145,15 @@ export const styles = StyleSheet.create({
         fontSize: 15,
         color: COLORS.textOnPrimary
     },
-    footerNote: {
-        ...TYPOGRAPHY.caption,
-        textAlign: 'center',
-        marginTop: SPACING.xl
+    footerContainer: {
+        marginTop: 'auto',
+        paddingTop: SPACING.xxl,
+        alignItems: 'center'
+    },
+    footerText: {
+        fontFamily: FONTS.medium,
+        fontSize: 12,
+        color: COLORS.textMuted,
+        textAlign: 'center'
     }
 });

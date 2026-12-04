@@ -1,13 +1,17 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { LayoutDashboard, Users } from 'lucide-react-native';
+import { LayoutDashboard, Users, Compass, Bell } from 'lucide-react-native';
 import { useAuth } from '../../src/context/AuthContext';
-import { COLORS, FONTS } from '../../src/theme/theme.styles';
+import { FONTS } from '../../src/theme/theme.styles';
 
 export default function TabsLayout() {
     const { hasPermission } = useAuth();
+    const insets = useSafeAreaInsets();
     const canViewLeads = hasPermission('leads') || hasPermission('admissions');
+
+    const bottomPad = Math.max(insets.bottom, 8);
 
     return (
         <Tabs
@@ -18,15 +22,16 @@ export default function TabsLayout() {
             }}
             screenOptions={{
                 headerShown: false,
-                tabBarActiveTintColor: COLORS.primary,
-                tabBarInactiveTintColor: COLORS.textMuted,
+                tabBarActiveTintColor: '#EAB308',
+                tabBarInactiveTintColor: 'rgba(255, 255, 255, 0.72)',
                 tabBarStyle: {
-                    backgroundColor: COLORS.surface,
-                    borderTopColor: COLORS.border,
-                    borderTopWidth: 1,
-                    height: 62,
-                    paddingBottom: 8,
-                    paddingTop: 6
+                    backgroundColor: '#0A3323',
+                    borderTopWidth: 0,
+                    borderTopLeftRadius: 22,
+                    borderTopRightRadius: 22,
+                    height: 58 + bottomPad,
+                    paddingBottom: bottomPad,
+                    paddingTop: 8
                 },
                 tabBarLabelStyle: {
                     fontFamily: FONTS.semiBold,
@@ -50,6 +55,24 @@ export default function TabsLayout() {
                     href: canViewLeads ? '/(tabs)/leads' : null,
                     tabBarIcon: ({ color, size }) => (
                         <Users size={size - 2} color={color} />
+                    )
+                }}
+            />
+            <Tabs.Screen
+                name="qibla"
+                options={{
+                    title: 'Qibla',
+                    tabBarIcon: ({ color, size }) => (
+                        <Compass size={size - 2} color={color} />
+                    )
+                }}
+            />
+            <Tabs.Screen
+                name="prayers"
+                options={{
+                    title: 'Prayers',
+                    tabBarIcon: ({ color, size }) => (
+                        <Bell size={size - 2} color={color} />
                     )
                 }}
             />

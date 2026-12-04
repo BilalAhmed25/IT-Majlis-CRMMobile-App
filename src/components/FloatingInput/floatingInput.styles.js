@@ -22,6 +22,18 @@ export const styles = StyleSheet.create({
         borderColor: COLORS.borderFocus,
         backgroundColor: COLORS.surface
     },
+    containerUnderline: {
+        backgroundColor: 'transparent',
+        borderWidth: 0,
+        borderBottomWidth: 1,
+        borderBottomColor: COLORS.border,
+        borderRadius: 0,
+        paddingHorizontal: 0
+    },
+    containerUnderlineFocused: {
+        borderBottomWidth: 1.5,
+        borderBottomColor: COLORS.borderFocus
+    },
     containerDisabled: {
         backgroundColor: COLORS.surfaceMuted,
         opacity: 0.7

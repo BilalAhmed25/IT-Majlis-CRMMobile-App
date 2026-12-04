@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import {
     useFonts,
     GoogleSans_400Regular,
@@ -12,36 +12,47 @@ import {
     GoogleSans_700Bold
 } from '@expo-google-fonts/google-sans';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
-import { SkeletonBox } from '../src/components/Skeleton/SkeletonBox';
+import { AnimatedSplash } from '../src/components/AnimatedSplash/AnimatedSplash';
 import { styles } from './rootLayout.styles';
 
-function AuthNavigationGuard({ children }) {
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function AppShell() {
     const { isAuthenticated, isBootstrapping } = useAuth();
     const segments = useSegments();
     const router = useRouter();
+    const [splashDone, setSplashDone] = useState(false);
 
     useEffect(() => {
-        if (isBootstrapping) return;
+        if (!splashDone || isBootstrapping) return;
 
-        const inLogin = segments[0] === 'login';
-        if (!isAuthenticated && !inLogin) {
+        const inAuthFlow = segments[0] === 'login' || segments[0] === 'forgot-password';
+        if (!isAuthenticated && !inAuthFlow) {
             router.replace('/login');
-        } else if (isAuthenticated && inLogin) {
+        } else if (isAuthenticated && inAuthFlow) {
             router.replace('/(tabs)');
         }
-    }, [isAuthenticated, isBootstrapping, segments, router]);
+    }, [splashDone, isAuthenticated, isBootstrapping, segments, router]);
 
-    if (isBootstrapping) {
+    if (!splashDone) {
         return (
-            <View style={styles.bootContainer}>
-                <SkeletonBox width="50%" height={24} />
-                <SkeletonBox width="100%" height={90} borderRadius={16} />
-                <SkeletonBox width="100%" height={90} borderRadius={16} />
-            </View>
+            <AnimatedSplash
+                isReady={!isBootstrapping}
+                onFinish={() => setSplashDone(true)}
+            />
         );
     }
 
-    return children;
+    return (
+        <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" options={{ animation: 'fade' }} />
+            <Stack.Screen name="login" options={{ animation: 'fade' }} />
+            <Stack.Screen name="forgot-password" options={{ animation: 'fade' }} />
+            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="leads/[id]" />
+        </Stack>
+    );
 }
 
 export default function RootLayout() {
@@ -52,13 +63,14 @@ export default function RootLayout() {
         GoogleSans_700Bold
     });
 
+    useEffect(() => {
+        if (fontsLoaded) {
+            SplashScreen.hideAsync().catch(() => {});
+        }
+    }, [fontsLoaded]);
+
     if (!fontsLoaded) {
-        return (
-            <View style={styles.bootContainer}>
-                <SkeletonBox width="50%" height={24} />
-                <SkeletonBox width="100%" height={90} borderRadius={16} />
-            </View>
-        );
+        return null;
     }
 
     return (
@@ -66,14 +78,7 @@ export default function RootLayout() {
             <SafeAreaProvider>
                 <AuthProvider>
                     <StatusBar style="dark" />
-                    <AuthNavigationGuard>
-                        <Stack screenOptions={{ headerShown: false }}>
-                            <Stack.Screen name="index" />
-                            <Stack.Screen name="login" />
-                            <Stack.Screen name="(tabs)" />
-                            <Stack.Screen name="leads/[id]" />
-                        </Stack>
-                    </AuthNavigationGuard>
+                    <AppShell />
                 </AuthProvider>
             </SafeAreaProvider>
         </GestureHandlerRootView>

@@ -16,6 +16,7 @@ export function FloatingInput({
     onChangeText,
     icon: IconComponent,
     rightElement = null,
+    variant = 'outlined',
     noMargin = false,
     editable = true,
     ...inputProps
@@ -55,7 +56,8 @@ export function FloatingInput({
             <View
                 style={[
                     styles.container,
-                    isFocused && styles.containerFocused,
+                    variant === 'underline' && styles.containerUnderline,
+                    isFocused && (variant === 'underline' ? styles.containerUnderlineFocused : styles.containerFocused),
                     !editable && styles.containerDisabled
                 ]}
             >

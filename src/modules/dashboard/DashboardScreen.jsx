@@ -1,25 +1,39 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, Image, ScrollView, RefreshControl, Pressable } from 'react-native';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+    View,
+    Text,
+    Image,
+    TextInput,
+    ScrollView,
+    RefreshControl,
+    Pressable,
+    Alert
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import {
-    Users,
-    GraduationCap,
-    Clock,
-    CheckCircle2,
     Building2,
-    LogOut,
-    Activity
+    Menu,
+    Search,
+    Activity,
+    X,
+    GraduationCap,
+    Edit3,
+    FileSpreadsheet,
+    TrendingUp,
+    FileText,
+    ArrowRight
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
-import { apiClient } from '../../api/apiClient';
+import { API_BASE_URL, apiClient } from '../../api/apiClient';
 import { PermissionGate } from '../../components/PermissionGate';
-import { SoftCard } from '../../components/SoftCard/SoftCard';
 import { SkeletonBox } from '../../components/Skeleton/SkeletonBox';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
-import { COLORS, MOTION } from '../../theme/theme.styles';
-import itMajlisLogo from '../../../assets/it-majlis-logo.png';
+import { SidebarDrawer } from '../../components/SidebarDrawer/SidebarDrawer';
+import { TodayOverviewCard } from '../../components/TodayOverviewCard/TodayOverviewCard';
+import { getVisibleModules } from '../../constants/crmModules';
+import { COLORS } from '../../theme/theme.styles';
 import { styles } from './dashboard.styles';
 
 function getInitials(name) {
@@ -33,30 +47,78 @@ function getInitials(name) {
         .toUpperCase();
 }
 
-function getStatusStyles(status) {
+function getStatusBadge(status) {
     const s = String(status || '').toLowerCase();
     if (s === 'on-time' || s === 'present' || s === 'active') {
-        return { box: styles.statusPillSuccess, text: styles.statusTextSuccess };
+        return {
+            pill: styles.statusPillSuccess,
+            text: styles.statusTextSuccess,
+            dot: styles.activityDotSuccess
+        };
     }
     if (s === 'late') {
-        return { box: styles.statusPillWarning, text: styles.statusTextWarning };
+        return {
+            pill: styles.statusPillWarning,
+            text: styles.statusTextWarning,
+            dot: styles.activityDotWarning
+        };
     }
     if (s === 'absent') {
-        return { box: styles.statusPillDanger, text: styles.statusTextDanger };
+        return {
+            pill: styles.statusPillDanger,
+            text: styles.statusTextDanger,
+            dot: styles.activityDotDanger
+        };
     }
-    return { box: styles.statusPillNeutral, text: styles.statusTextNeutral };
+    return {
+        pill: styles.statusPillNeutral,
+        text: styles.statusTextNeutral,
+        dot: styles.activityDotNeutral
+    };
+}
+
+function resolvePhotoUri(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return null;
+    if (/^(https?:\/\/|data:image\/|file:\/\/)/i.test(trimmed)) return trimmed;
+    const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${API_BASE_URL}${cleanPath}`;
 }
 
 export function DashboardScreen() {
     const router = useRouter();
-    const { user, selectedInstituteId, selectInstitute, logout, hasPermission } = useAuth();
+    const { user, selectedInstituteId, selectInstitute, hasPermission } = useAuth();
 
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [avatarFailed, setAvatarFailed] = useState(false);
+    const [failedActivityAvatars, setFailedActivityAvatars] = useState({});
+    const [showSearch, setShowSearch] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
     const [institutes, setInstitutes] = useState([]);
     const [dailySummary, setDailySummary] = useState(null);
     const [studentStats, setStudentStats] = useState(null);
     const [recentActivity, setRecentActivity] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const visibleModules = useMemo(() => getVisibleModules(hasPermission), [hasPermission]);
+    const filteredModules = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return visibleModules;
+        return visibleModules.filter(
+            (m) =>
+                m.title.toLowerCase().includes(q) ||
+                m.shortTitle.toLowerCase().includes(q) ||
+                m.desc.toLowerCase().includes(q)
+        );
+    }, [visibleModules, searchQuery]);
+
+    const photoUri = resolvePhotoUri(user?.photoUrl || user?.photo_url);
+
+    useEffect(() => {
+        setAvatarFailed(false);
+    }, [photoUri]);
 
     const loadDashboard = useCallback(
         async (isRefresh = false) => {
@@ -87,7 +149,24 @@ export function DashboardScreen() {
                     requests.push(Promise.resolve(null));
                 }
 
-                const [instRes, dailyRes, statsRes] = await Promise.all(requests);
+                if (hasPermission('users')) {
+                    requests.push(apiClient.get('/api/users').catch(() => null));
+                } else {
+                    requests.push(Promise.resolve(null));
+                }
+
+                const [instRes, dailyRes, statsRes, usersRes] = await Promise.all(requests);
+
+                const photoMap = {};
+                if (usersRes?.success && Array.isArray(usersRes.users)) {
+                    usersRes.users.forEach((u) => {
+                        const uri = resolvePhotoUri(u.photoUrl || u.photo_url);
+                        if (uri) {
+                            if (u.userId) photoMap[String(u.userId)] = uri;
+                            if (u.id) photoMap[String(u.id)] = uri;
+                        }
+                    });
+                }
 
                 if (instRes?.success && Array.isArray(instRes.institutes)) {
                     setInstitutes(instRes.institutes);
@@ -100,14 +179,24 @@ export function DashboardScreen() {
                         : [];
                     const activeRows = emps
                         .filter((e) => e.hasPunches)
-                        .slice(0, 6)
-                        .map((e) => ({
-                            id: `${e.user?.userId || e.user?.id}`,
-                            title: e.user?.name || 'Employee',
-                            meta: `ID ${e.user?.userId || '—'}  •  In ${e.firstIn || '—'}`,
-                            status: e.status || 'Present'
-                        }));
+                        .slice(0, 5)
+                        .map((e) => {
+                            const uid = e.user?.userId || e.user?.id;
+                            const rawPhoto =
+                                e.user?.photoUrl ||
+                                e.user?.photo_url ||
+                                photoMap[String(e.user?.userId || '')] ||
+                                photoMap[String(e.user?.id || '')];
+                            return {
+                                id: `${uid}`,
+                                title: e.user?.name || 'Employee',
+                                meta: `ID ${e.user?.userId || '—'} • In ${e.firstIn || '—'}`,
+                                status: e.status || 'Present',
+                                photoUri: resolvePhotoUri(rawPhoto)
+                            };
+                        });
                     setRecentActivity(activeRows);
+                    setFailedActivityAvatars({});
                 } else {
                     setDailySummary(null);
                     setRecentActivity([]);
@@ -135,23 +224,46 @@ export function DashboardScreen() {
         await selectInstitute(instId);
     };
 
-    const handleLogout = async () => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-        await logout();
-        router.replace('/login');
+    const handleModulePress = (mod) => {
+        Haptics.selectionAsync().catch(() => {});
+        if (mod?.route) {
+            router.push(mod.route);
+            return;
+        }
+        Alert.alert(
+            mod?.title || 'CRM Module',
+            `${mod?.title || 'This module'} is queued in the mobile build plan and will be added next.`
+        );
     };
 
+    const firstName = String(user?.name || 'User').trim().split(/\s+/)[0];
     const todayLabel = new Date().toLocaleDateString('en-GB', {
         day: '2-digit',
         month: 'short',
         year: 'numeric'
     });
 
+    const modById = useMemo(() => {
+        const map = {};
+        visibleModules.forEach((m) => {
+            map[m.id] = m;
+        });
+        return map;
+    }, [visibleModules]);
+
+    const featuredMod = modById.admissions || visibleModules[0];
+    const topRightMod = modById['monthly-tests'] || visibleModules[1];
+    const bottomRightMod = modById['monthly-reports'] || visibleModules[2];
+    const quickRowMods = ['users', 'access-management', 'institutes']
+        .map((id) => modById[id])
+        .filter(Boolean);
+
     return (
         <SafeAreaView style={styles.safeArea} edges={['top']}>
             <ScrollView
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
                 refreshControl={
                     <RefreshControl
                         refreshing={isRefreshing}
@@ -161,34 +273,84 @@ export function DashboardScreen() {
                 }
             >
                 <View style={styles.headerRow}>
-                    <View style={styles.headerBrandWrap}>
-                        <Image
-                            source={itMajlisLogo}
-                            style={styles.headerLogo}
-                            resizeMode="contain"
-                        />
-                        <View style={styles.headerTextCol}>
-                            <Text style={styles.greetingLabel}>Welcome back</Text>
-                            <Text style={styles.userName} numberOfLines={1}>
-                                {user?.name || 'CRM User'}
-                            </Text>
-                            <View style={styles.rolePillRow}>
-                                <View style={styles.rolePill}>
-                                    <Text style={styles.rolePillText}>
-                                        {user?.designation || user?.role || 'Staff'}
-                                    </Text>
-                                </View>
-                            </View>
-                        </View>
-                    </View>
                     <Pressable
-                        onPress={handleLogout}
-                        style={styles.logoutBtn}
-                        accessibilityLabel="Sign out"
+                        onPress={() => {
+                            Haptics.selectionAsync().catch(() => {});
+                            router.push('/profile');
+                        }}
+                        style={styles.headerLeft}
                     >
-                        <LogOut size={18} color={COLORS.textSecondary} />
+                        <View style={styles.avatarBtn}>
+                            {photoUri && !avatarFailed ? (
+                                <Image
+                                    source={{ uri: photoUri }}
+                                    style={styles.avatarImg}
+                                    resizeMode="cover"
+                                    onError={() => setAvatarFailed(true)}
+                                />
+                            ) : (
+                                <Text style={styles.avatarInitials}>
+                                    {getInitials(user?.name)}
+                                </Text>
+                            )}
+                        </View>
+                        <View style={styles.headerTextCol}>
+                            <Text style={styles.greetingTitle} numberOfLines={1}>
+                                Hello, {firstName}!
+                            </Text>
+                            <Text style={styles.greetingSubtitle} numberOfLines={1}>
+                                {user?.designation || user?.role || 'IT Majlis CRM'}
+                            </Text>
+                        </View>
                     </Pressable>
+
+                    <View style={styles.headerActions}>
+                        <Pressable
+                            onPress={() => {
+                                Haptics.selectionAsync().catch(() => {});
+                                setShowSearch((prev) => {
+                                    if (prev) setSearchQuery('');
+                                    return !prev;
+                                });
+                            }}
+                            style={styles.iconActionBtn}
+                            accessibilityLabel="Search modules"
+                        >
+                            <Search size={20} color={COLORS.textPrimary} />
+                        </Pressable>
+
+                        <Pressable
+                            onPress={() => {
+                                Haptics.selectionAsync().catch(() => {});
+                                setDrawerOpen(true);
+                            }}
+                            style={styles.iconActionBtn}
+                            accessibilityLabel="Open navigation menu"
+                        >
+                            <Menu size={20} color={COLORS.textPrimary} />
+                        </Pressable>
+                    </View>
                 </View>
+
+                {showSearch && (
+                    <View style={styles.searchBar}>
+                        <Search size={17} color={COLORS.textMuted} />
+                        <TextInput
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
+                            placeholder="Search modules..."
+                            placeholderTextColor={COLORS.textPlaceholder}
+                            style={styles.searchInput}
+                            autoFocus
+                            returnKeyType="search"
+                        />
+                        {searchQuery.length > 0 && (
+                            <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
+                                <X size={16} color={COLORS.textMuted} />
+                            </Pressable>
+                        )}
+                    </View>
+                )}
 
                 {institutes.length > 1 && (
                     <View style={styles.campusSelectWrap}>
@@ -206,162 +368,282 @@ export function DashboardScreen() {
                     </View>
                 )}
 
-                <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>Today Overview</Text>
-                    <Text style={styles.sectionSubtitle}>{todayLabel}</Text>
-                </View>
+                <TodayOverviewCard
+                    dateLabel={todayLabel}
+                    presentCount={dailySummary?.presentCount ?? 0}
+                    totalEmployees={dailySummary?.totalEmployees ?? 0}
+                    totalStudents={studentStats?.totalStudents ?? 0}
+                    isLoading={isLoading}
+                />
 
-                {isLoading ? (
-                    <View style={styles.kpiGrid}>
-                        {[0, 1, 2, 3].map((idx) => (
-                            <View key={idx} style={styles.kpiCardWrap}>
-                                <SoftCard delay={idx * MOTION.staggerDelay}>
-                                    <SkeletonBox width={34} height={34} borderRadius={10} />
-                                    <SkeletonBox
-                                        width="60%"
-                                        height={26}
-                                        style={styles.skeletonGap}
-                                    />
-                                    <SkeletonBox
-                                        width="80%"
-                                        height={12}
-                                        style={styles.skeletonGap}
-                                    />
-                                </SoftCard>
-                            </View>
-                        ))}
-                    </View>
-                ) : (
-                    <View style={styles.kpiGrid}>
-                        <PermissionGate permission={['monthly', 'live']}>
-                            <View style={styles.kpiCardWrap}>
-                                <SoftCard delay={0}>
-                                    <View style={styles.kpiHeader}>
-                                        <View style={[styles.kpiIconBox, styles.kpiIconBoxSuccess]}>
-                                            <CheckCircle2 size={18} color={COLORS.successText} />
-                                        </View>
-                                    </View>
-                                    <Text style={styles.kpiValue}>
-                                        {dailySummary?.presentCount ?? 0}
-                                    </Text>
-                                    <Text style={styles.kpiLabel}>Staff Present</Text>
-                                </SoftCard>
-                            </View>
+                {visibleModules.length > 0 && (
+                    <>
+                        <View style={styles.sectionHeader}>
+                            <Text style={styles.sectionTitle}>CRM Modules</Text>
+                            <Pressable
+                                onPress={() => {
+                                    Haptics.selectionAsync().catch(() => {});
+                                    setDrawerOpen(true);
+                                }}
+                                hitSlop={8}
+                            >
+                                <Text style={styles.sectionActionText}>All Modules</Text>
+                            </Pressable>
+                        </View>
 
-                            <View style={styles.kpiCardWrap}>
-                                <SoftCard delay={MOTION.staggerDelay}>
-                                    <View style={styles.kpiHeader}>
-                                        <View style={[styles.kpiIconBox, styles.kpiIconBoxWarning]}>
-                                            <Clock size={18} color={COLORS.warningText} />
-                                        </View>
-                                    </View>
-                                    <Text style={styles.kpiValue}>
-                                        {dailySummary?.lateCount ?? 0}
-                                    </Text>
-                                    <Text style={styles.kpiLabel}>Late Arrivals</Text>
-                                </SoftCard>
+                        {searchQuery.trim().length > 0 ? (
+                            <View style={styles.searchGrid}>
+                                {filteredModules.map((mod) => {
+                                    const IconComponent = mod.icon;
+                                    return (
+                                        <Pressable
+                                            key={mod.id}
+                                            onPress={() => handleModulePress(mod)}
+                                            style={styles.searchModuleCard}
+                                        >
+                                            <View
+                                                style={[
+                                                    styles.searchIconCircle,
+                                                    { backgroundColor: mod.palette.bg }
+                                                ]}
+                                            >
+                                                <IconComponent
+                                                    size={20}
+                                                    color={mod.palette.bottom}
+                                                />
+                                            </View>
+                                            <Text style={styles.quickTileLabel} numberOfLines={2}>
+                                                {mod.shortTitle}
+                                            </Text>
+                                        </Pressable>
+                                    );
+                                })}
                             </View>
+                        ) : (
+                            <>
+                                <View style={styles.bentoTopRow}>
+                                    {featuredMod && (
+                                        <Pressable
+                                            onPress={() => handleModulePress(featuredMod)}
+                                            style={styles.bentoFeaturedCard}
+                                        >
+                                            <View>
+                                                <View style={styles.featuredIconCircle}>
+                                                    <GraduationCap size={24} color="#FACC15" />
+                                                </View>
+                                                <Text style={styles.featuredTitle}>
+                                                    {featuredMod.shortTitle}
+                                                </Text>
+                                                <Text
+                                                    style={styles.featuredSubtitle}
+                                                    numberOfLines={2}
+                                                >
+                                                    Student Directory &amp; Records
+                                                </Text>
+                                            </View>
 
-                            <View style={styles.kpiCardWrap}>
-                                <SoftCard delay={MOTION.staggerDelay * 2}>
-                                    <View style={styles.kpiHeader}>
-                                        <View style={styles.kpiIconBox}>
-                                            <Users size={18} color={COLORS.primary} />
-                                        </View>
-                                    </View>
-                                    <Text style={styles.kpiValue}>
-                                        {dailySummary?.totalEmployees ?? 0}
-                                    </Text>
-                                    <Text style={styles.kpiLabel}>Active Staff</Text>
-                                </SoftCard>
-                            </View>
-                        </PermissionGate>
+                                            <View style={styles.featuredFooterRow}>
+                                                <Text style={styles.featuredBadgeText}>
+                                                    {studentStats?.totalStudents ?? 0} Enrolled
+                                                </Text>
+                                                <ArrowRight size={15} color="#0A3B27" />
+                                            </View>
+                                        </Pressable>
+                                    )}
 
-                        <PermissionGate permission={['admissions', 'leads']}>
-                            <View style={styles.kpiCardWrap}>
-                                <SoftCard
-                                    delay={MOTION.staggerDelay * 3}
-                                    onPress={() => router.push('/(tabs)/leads')}
-                                >
-                                    <View style={styles.kpiHeader}>
-                                        <View style={[styles.kpiIconBox, styles.kpiIconBoxNeutral]}>
-                                            <GraduationCap size={18} color={COLORS.neutralText} />
-                                        </View>
+                                    <View style={styles.bentoRightStack}>
+                                        {topRightMod && (
+                                            <Pressable
+                                                onPress={() => handleModulePress(topRightMod)}
+                                                style={styles.bentoStackCard}
+                                            >
+                                                <View style={styles.stackCardTop}>
+                                                    <View style={styles.stackIconCircleGold}>
+                                                        <Edit3 size={17} color="#B45309" />
+                                                    </View>
+                                                    <TrendingUp size={16} color={COLORS.textMuted} />
+                                                </View>
+                                                <View style={styles.stackCardBottom}>
+                                                    <Text style={styles.stackCardTitle}>
+                                                        {topRightMod.shortTitle}
+                                                    </Text>
+                                                    <View style={styles.miniBarTrack}>
+                                                        <View style={styles.miniBarFillGold} />
+                                                    </View>
+                                                </View>
+                                            </Pressable>
+                                        )}
+
+                                        {bottomRightMod && (
+                                            <Pressable
+                                                onPress={() => handleModulePress(bottomRightMod)}
+                                                style={styles.bentoStackCard}
+                                            >
+                                                <View style={styles.stackCardTop}>
+                                                    <View style={styles.stackIconCircleSlate}>
+                                                        <FileSpreadsheet size={17} color="#334155" />
+                                                    </View>
+                                                    <FileText size={16} color={COLORS.textMuted} />
+                                                </View>
+                                                <View style={styles.stackCardBottom}>
+                                                    <Text style={styles.stackCardTitle}>
+                                                        {bottomRightMod.shortTitle}
+                                                    </Text>
+                                                    <View style={styles.miniBarTrack}>
+                                                        <View style={styles.miniBarFillSlate} />
+                                                    </View>
+                                                </View>
+                                            </Pressable>
+                                        )}
                                     </View>
-                                    <Text style={styles.kpiValue}>
-                                        {studentStats?.totalStudents ?? 0}
-                                    </Text>
-                                    <Text style={styles.kpiLabel}>Enrolled Students</Text>
-                                </SoftCard>
-                            </View>
-                        </PermissionGate>
-                    </View>
+                                </View>
+
+                                <View style={styles.quickRow}>
+                                    {quickRowMods.map((mod) => {
+                                        const IconComponent = mod.icon;
+                                        return (
+                                            <Pressable
+                                                key={mod.id}
+                                                onPress={() => handleModulePress(mod)}
+                                                style={styles.quickTile}
+                                            >
+                                                <View
+                                                    style={[
+                                                        styles.quickIconCircle,
+                                                        { backgroundColor: mod.palette.bg }
+                                                    ]}
+                                                >
+                                                    <IconComponent
+                                                        size={18}
+                                                        color={mod.palette.bottom}
+                                                    />
+                                                </View>
+                                                <Text
+                                                    style={styles.quickTileLabel}
+                                                    numberOfLines={1}
+                                                >
+                                                    {mod.shortTitle}
+                                                </Text>
+                                            </Pressable>
+                                        );
+                                    })}
+
+                                    <Pressable
+                                        onPress={() => {
+                                            Haptics.selectionAsync().catch(() => {});
+                                            setDrawerOpen(true);
+                                        }}
+                                        style={styles.quickTile}
+                                    >
+                                        <Text style={styles.morePlusText}>+</Text>
+                                        <Text style={styles.quickTileLabel}>More</Text>
+                                    </Pressable>
+                                </View>
+                            </>
+                        )}
+                    </>
                 )}
 
                 <PermissionGate permission={['monthly', 'live']}>
-                    <View style={styles.sectionHeader}>
-                        <Text style={styles.sectionTitle}>Recent Activity</Text>
-                        <Text style={styles.sectionSubtitle}>Today</Text>
-                    </View>
-
-                    {isLoading ? (
-                        <View style={styles.activityList}>
-                            {[0, 1, 2].map((idx) => (
-                                <SoftCard key={idx} compact delay={idx * MOTION.staggerDelay}>
-                                    <SkeletonBox width="70%" height={15} />
-                                    <SkeletonBox
-                                        width="45%"
-                                        height={12}
-                                        style={styles.skeletonGap}
-                                    />
-                                </SoftCard>
-                            ))}
+                    <View style={styles.activitySheet}>
+                        <View style={styles.sectionHeader}>
+                            <Text style={styles.sectionTitle}>Recent Activity</Text>
+                            <Text style={styles.sectionSubtitle}>Today</Text>
                         </View>
-                    ) : recentActivity.length === 0 ? (
-                        <SoftCard style={styles.emptyCard}>
-                            <Activity size={24} color={COLORS.textMuted} />
-                            <Text style={styles.emptyTitle}>No check-ins recorded yet</Text>
-                            <Text style={styles.emptySubtitle}>
-                                Pull down to refresh live campus telemetry.
-                            </Text>
-                        </SoftCard>
-                    ) : (
-                        <View style={styles.activityList}>
-                            {recentActivity.map((item, idx) => {
-                                const badge = getStatusStyles(item.status);
-                                return (
-                                    <SoftCard
-                                        key={item.id}
-                                        compact
-                                        delay={idx * MOTION.staggerDelay}
-                                    >
-                                        <View style={styles.activityRow}>
+
+                        {isLoading ? (
+                            <View style={styles.activityList}>
+                                {[0, 1, 2].map((idx) => (
+                                    <View key={idx}>
+                                        <SkeletonBox width="70%" height={14} />
+                                        <SkeletonBox
+                                            width="45%"
+                                            height={11}
+                                            style={styles.skeletonGap}
+                                        />
+                                    </View>
+                                ))}
+                            </View>
+                        ) : recentActivity.length === 0 ? (
+                            <View style={styles.emptyBox}>
+                                <Activity size={22} color={COLORS.textMuted} />
+                                <Text style={styles.emptyTitle}>No check-ins recorded yet</Text>
+                                <Text style={styles.emptySubtitle}>
+                                    Pull down to refresh live campus telemetry.
+                                </Text>
+                            </View>
+                        ) : (
+                            <View style={styles.activityList}>
+                                {recentActivity.map((item, idx) => {
+                                    const badge = getStatusBadge(item.status);
+                                    const showPhoto =
+                                        Boolean(item.photoUri) && !failedActivityAvatars[item.id];
+                                    return (
+                                        <View
+                                            key={item.id}
+                                            style={[
+                                                styles.activityRow,
+                                                idx === recentActivity.length - 1 &&
+                                                    styles.activityRowLast
+                                            ]}
+                                        >
                                             <View style={styles.activityLeft}>
-                                                <View style={styles.activityAvatar}>
-                                                    <Text style={styles.activityAvatarText}>
-                                                        {getInitials(item.title)}
-                                                    </Text>
+                                                <View style={styles.activityAvatarWrap}>
+                                                    <View style={styles.activityAvatar}>
+                                                        {showPhoto ? (
+                                                            <Image
+                                                                source={{ uri: item.photoUri }}
+                                                                style={styles.activityAvatarImg}
+                                                                resizeMode="cover"
+                                                                onError={() =>
+                                                                    setFailedActivityAvatars(
+                                                                        (prev) => ({
+                                                                            ...prev,
+                                                                            [item.id]: true
+                                                                        })
+                                                                    )
+                                                                }
+                                                            />
+                                                        ) : (
+                                                            <Text style={styles.activityAvatarText}>
+                                                                {getInitials(item.title)}
+                                                            </Text>
+                                                        )}
+                                                    </View>
+                                                    <View style={[styles.activityDot, badge.dot]} />
                                                 </View>
-                                                <View>
-                                                    <Text style={styles.activityTitle}>
+                                                <View style={styles.activityTextCol}>
+                                                    <Text
+                                                        style={styles.activityTitle}
+                                                        numberOfLines={1}
+                                                    >
                                                         {item.title}
                                                     </Text>
-                                                    <Text style={styles.activityMeta}>
+                                                    <Text
+                                                        style={styles.activityMeta}
+                                                        numberOfLines={1}
+                                                    >
                                                         {item.meta}
                                                     </Text>
                                                 </View>
                                             </View>
-                                            <View style={[styles.statusPill, badge.box]}>
+                                            <View style={[styles.statusPill, badge.pill]}>
                                                 <Text style={badge.text}>{item.status}</Text>
                                             </View>
                                         </View>
-                                    </SoftCard>
-                                );
-                            })}
-                        </View>
-                    )}
+                                    );
+                                })}
+                            </View>
+                        )}
+                    </View>
                 </PermissionGate>
             </ScrollView>
+
+            <SidebarDrawer
+                visible={drawerOpen}
+                onClose={() => setDrawerOpen(false)}
+                activeId="dashboard"
+            />
         </SafeAreaView>
     );
 }
