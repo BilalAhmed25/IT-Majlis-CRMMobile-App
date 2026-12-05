@@ -33,7 +33,13 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:apk": "eas build --platform android --profile production-apk",
+    "build:aab": "eas build --platform android --profile production"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@react-native/metro-config": "^0.88.1",
+    "react-dom": "^19.3.0"
+  }
 }
