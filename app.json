@@ -15,7 +15,7 @@
       "package": "com.itmajlis.crm",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#F6F3EC",
+        "backgroundColor": "#07731A",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "permissions": [
