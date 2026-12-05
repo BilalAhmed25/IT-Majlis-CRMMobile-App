@@ -51,6 +51,8 @@ function AppShell() {
             <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
             <Stack.Screen name="profile" />
             <Stack.Screen name="leads/[id]" />
+            <Stack.Screen name="monthly-tests" />
+            <Stack.Screen name="monthly-reports" />
         </Stack>
     );
 }

@@ -40,7 +40,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Marks Entry',
                 desc: 'Record monthly subject exam marks',
                 icon: Edit3,
-                route: null,
+                route: '/monthly-tests',
                 palette: {
                     top: '#3B82F6',
                     bottom: '#1D4ED8',
@@ -54,7 +54,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Gazette',
                 desc: 'Exam gazette & student result cards',
                 icon: FileSpreadsheet,
-                route: null,
+                route: '/monthly-reports',
                 palette: {
                     top: '#6366F1',
                     bottom: '#4338CA',

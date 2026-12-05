@@ -17,10 +17,10 @@ Mirrors the Web CRM (`Web/Frontend` & `Web/Backend`) with full RBAC parity (`Aut
 - [x] **Student Admissions & Directory** (`permission: "admissions"`)
   - [x] Searchable & filterable student list + detail view (`LeadsScreen.jsx`, `LeadDetailScreen.jsx`)
   - [x] Full **New Admission Form** (`POST /api/students`), **Edit Student** (`PUT /api/students/:id`), **Delete Student** (`DELETE /api/students/:id`), and **Student Class/Teacher History** modal/screen (`StudentFormModal.jsx`, `LeadDetailScreen.jsx`)
-- [ ] **Marks Entry** (`permission: "monthly-tests"`)
-  - [ ] Select campus, section, month, and class/teacher; record & save monthly subject marks (`/api/tests`)
-- [ ] **Gazette & Marksheets** (`permission: "monthly-reports"`)
-  - [ ] View monthly exam gazette summary & individual student progress/result cards (`/api/tests`)
+- [x] **Marks Entry** (`permission: "monthly-tests"`)
+  - [x] Select campus, exam date, and lookup student by Reg No; record & save monthly question marks, Qawaid/Ijra, Paras & remarks (`/api/tests/monthly/*`)
+- [x] **Gazette & Marksheets** (`permission: "monthly-reports"`)
+  - [x] View monthly exam gazette summary & individual student progress/result cards (`/api/tests/monthly/teacher-roster-report`)
 
 ---
 
