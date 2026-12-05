@@ -4,126 +4,168 @@ import { COLORS, FONTS, RADII, SPACING, TYPOGRAPHY } from '../../theme/theme.sty
 export const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: COLORS.canvas
+        backgroundColor: '#FAF7F1'
     },
     scrollContent: {
-        padding: SPACING.lg,
-        paddingBottom: SPACING.xxxl
+        flexGrow: 1,
+        justifyContent: 'space-between',
+        paddingHorizontal: SPACING.lg,
+        paddingTop: SPACING.md,
+        paddingBottom: SPACING.xxl
     },
-    header: {
-        marginBottom: SPACING.lg
+    topSection: {
+        gap: SPACING.sm,
     },
-    title: {
-        ...TYPOGRAPHY.h1
-    },
-    subtitle: {
-        ...TYPOGRAPHY.caption,
-        marginTop: 2
-    },
-    cityCard: {
-        marginBottom: SPACING.md,
-        gap: SPACING.sm
-    },
-    gpsBar: {
+    headerRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: COLORS.surface,
-        borderRadius: RADII.card,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        paddingHorizontal: SPACING.md,
-        paddingVertical: SPACING.sm,
-        gap: SPACING.sm
+        marginBottom: 10
     },
-    gpsInfoCol: {
-        flex: 1,
-        gap: 0
+    title: {
+        ...TYPOGRAPHY.h1,
+        fontSize: 24
     },
-    gpsLabel: {
-        fontFamily: FONTS.semiBold,
-        fontSize: 13,
-        lineHeight: 17,
-        color: COLORS.textPrimary,
-        includeFontPadding: false
-    },
-    gpsSubLabel: {
+    subtitle: {
         ...TYPOGRAPHY.caption,
-        lineHeight: 15,
-        includeFontPadding: false,
-        ...TYPOGRAPHY.tabular
+        marginTop: 1
     },
-    gpsBtn: {
+    gpsPillBtn: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
         paddingHorizontal: SPACING.md,
-        paddingVertical: 4,
+        paddingVertical: 6,
         borderRadius: RADII.pill,
-        backgroundColor: COLORS.primarySoft,
+        backgroundColor: '#F3ECE0',
         borderWidth: 1,
-        borderColor: COLORS.primaryBorder
+        borderColor: '#E5D5BE'
     },
-    gpsBtnText: {
+    gpsPillText: {
         fontFamily: FONTS.semiBold,
         fontSize: 12,
-        color: COLORS.primary,
+        color: '#9A5B1A',
         includeFontPadding: false
     },
-    compassCard: {
-        backgroundColor: COLORS.surface,
-        borderRadius: 24,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        padding: SPACING.xl,
+    locationStrip: {
+        flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: SPACING.lg
+        justifyContent: 'space-between',
+        paddingHorizontal: SPACING.md,
+        paddingVertical: 8,
+        borderRadius: RADII.md,
+        backgroundColor: '#F4EFE6',
+        borderWidth: 1,
+        borderColor: '#E8DEC9'
     },
-    compassWrap: {
-        width: 240,
-        height: 240,
+    locationLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.sm,
+        flex: 1
+    },
+    locationText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 13,
+        color: COLORS.textPrimary,
+        flex: 1
+    },
+    coordsText: {
+        fontFamily: FONTS.medium,
+        fontSize: 11,
+        color: COLORS.textMuted,
+        ...TYPOGRAPHY.tabular
+    },
+    fallbackWrap: {
+        marginTop: SPACING.xs
+    },
+    centerStage: {
         alignItems: 'center',
         justifyContent: 'center',
-        marginVertical: SPACING.md,
+        paddingVertical: SPACING.sm
+    },
+    compassWrap: {
+        width: 280,
+        height: 296,
+        alignItems: 'center',
+        justifyContent: 'center',
         position: 'relative'
+    },
+    topNotchWrap: {
+        position: 'absolute',
+        top: 0,
+        alignSelf: 'center',
+        zIndex: 10
+    },
+    pulseHalo: {
+        position: 'absolute',
+        top: 20,
+        width: 256,
+        height: 256,
+        borderRadius: RADII.pill,
+        borderWidth: 2.5,
+        borderColor: '#E68A3E',
+        backgroundColor: 'rgba(230, 138, 62, 0.08)'
     },
     compassLayer: {
         position: 'absolute',
-        width: 240,
-        height: 240,
+        top: 12,
+        width: 272,
+        height: 272,
         alignItems: 'center',
         justifyContent: 'center'
     },
-    alignedBadge: {
-        backgroundColor: COLORS.successBg,
-        borderColor: COLORS.successBorder
-    },
-    alignedBadgeText: {
-        color: COLORS.successText
-    },
-    sensorNote: {
-        ...TYPOGRAPHY.caption,
-        textAlign: 'center',
-        marginTop: SPACING.sm
-    },
-    bearingBadge: {
-        flexDirection: 'row',
+    kaabaBadge: {
+        position: 'absolute',
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1.5,
+        borderColor: '#E5D5BE',
         alignItems: 'center',
-        gap: SPACING.xs,
-        paddingHorizontal: SPACING.xl,
-        paddingVertical: 3,
-        borderRadius: RADII.pill,
-        backgroundColor: COLORS.primarySoft,
-        borderWidth: 1,
-        borderColor: COLORS.primaryBorder,
-        marginTop: SPACING.sm
+        justifyContent: 'center'
     },
-    bearingBadgeText: {
+    kaabaBadgeImg: {
+        width: 24,
+        height: 24
+    },
+    angleReadout: {
         fontFamily: FONTS.bold,
+        fontSize: 32,
+        lineHeight: 38,
+        color: COLORS.textPrimary,
+        marginTop: SPACING.sm,
+        ...TYPOGRAPHY.tabular
+    },
+    angleSubtitle: {
+        fontFamily: FONTS.medium,
         fontSize: 13,
-        color: COLORS.primary,
+        color: COLORS.textMuted,
+        marginTop: 2
+    },
+    instructionPill: {
+        marginTop: SPACING.md,
+        paddingHorizontal: SPACING.xl,
+        paddingVertical: 10,
+        borderRadius: RADII.pill,
+        backgroundColor: '#F5EDE0',
+        borderWidth: 1,
+        borderColor: '#EADBC5'
+    },
+    instructionPillAligned: {
+        backgroundColor: COLORS.primarySoft,
+        borderColor: COLORS.primaryBorder
+    },
+    instructionText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 13,
+        color: '#9A5B1A',
         includeFontPadding: false,
         ...TYPOGRAPHY.tabular
+    },
+    instructionTextAligned: {
+        color: COLORS.primary
     },
     statsRow: {
         flexDirection: 'row',
@@ -131,24 +173,25 @@ export const styles = StyleSheet.create({
     },
     statBox: {
         flex: 1,
-        backgroundColor: COLORS.surface,
+        backgroundColor: '#F5EFE4',
         borderRadius: RADII.card,
         borderWidth: 1,
-        borderColor: COLORS.border,
+        borderColor: '#E8DEC9',
         padding: SPACING.md
     },
     statLabel: {
-        ...TYPOGRAPHY.label
+        ...TYPOGRAPHY.label,
+        color: '#8C6B43'
     },
     statValue: {
         fontFamily: FONTS.bold,
         fontSize: 18,
         color: COLORS.textPrimary,
-        marginTop: 4,
+        marginTop: 3,
         ...TYPOGRAPHY.tabular
     },
     statHint: {
         ...TYPOGRAPHY.caption,
-        marginTop: 2
+        marginTop: 1
     }
 });

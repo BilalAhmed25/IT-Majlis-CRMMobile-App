@@ -1,17 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Line, Polygon, Text as SvgText } from 'react-native-svg';
+import Svg, {
+    Circle,
+    Defs,
+    Polygon,
+    RadialGradient,
+    Stop,
+    Text as SvgText
+} from 'react-native-svg';
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
-    withTiming
+    withTiming,
+    withRepeat,
+    withSequence,
+    Easing
 } from 'react-native-reanimated';
 import * as Location from 'expo-location';
 import * as Haptics from 'expo-haptics';
-import { Compass, MapPin, Navigation, RefreshCw } from 'lucide-react-native';
+import { MapPin, Navigation, RefreshCw } from 'lucide-react-native';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
-import { COLORS } from '../../theme/theme.styles';
+import kaabaIcon from '../../../assets/kaaba-icon.png';
 import { styles } from './qibla.styles';
 
 const KAABA_LAT = 21.4225;
@@ -27,6 +37,16 @@ const CITIES = [
     { value: 'peshawar', label: 'Peshawar, PK', lat: 34.0151, lng: 71.5249 },
     { value: 'quetta', label: 'Quetta, PK', lat: 30.1798, lng: 66.975 }
 ];
+
+const INTERCARDINAL_DOTS = [45, 135, 225, 315].map((angle) => {
+    const rad = (angle * Math.PI) / 180;
+    const r = 88;
+    return {
+        angle,
+        cx: 136 + r * Math.sin(rad),
+        cy: 136 - r * Math.cos(rad)
+    };
+});
 
 function toRad(deg) {
     return (deg * Math.PI) / 180;
@@ -74,7 +94,7 @@ export function QiblaScreen() {
     const [cityKey, setCityKey] = useState('lahore');
     const [gpsCoords, setGpsCoords] = useState(null);
     const [gpsLabel, setGpsLabel] = useState('');
-    const [gpsStatus, setGpsStatus] = useState('checking'); // 'checking' | 'granted' | 'denied' | 'error'
+    const [gpsStatus, setGpsStatus] = useState('checking');
     const [isLocating, setIsLocating] = useState(false);
 
     const [heading, setHeading] = useState(null);
@@ -83,6 +103,8 @@ export function QiblaScreen() {
 
     const dialAngle = useSharedValue(0);
     const needleAngle = useSharedValue(0);
+    const pulseScale = useSharedValue(1);
+    const pulseOpacity = useSharedValue(0);
 
     const city = useMemo(() => CITIES.find((c) => c.value === cityKey) || CITIES[0], [cityKey]);
     const activeCoords = gpsCoords || { lat: city.lat, lng: city.lng };
@@ -171,8 +193,14 @@ export function QiblaScreen() {
             qibla.bearing - currentHeading
         );
 
-        dialAngle.value = withTiming(targetDial, { duration: 150 });
-        needleAngle.value = withTiming(targetNeedle, { duration: 150 });
+        dialAngle.value = withTiming(targetDial, {
+            duration: 140,
+            easing: Easing.out(Easing.quad)
+        });
+        needleAngle.value = withTiming(targetNeedle, {
+            duration: 140,
+            easing: Easing.out(Easing.quad)
+        });
 
         if (heading !== null) {
             const diff = Math.abs(((qibla.bearing - currentHeading + 540) % 360) - 180);
@@ -181,11 +209,35 @@ export function QiblaScreen() {
                 alignedRef.current = nowAligned;
                 setIsAligned(nowAligned);
                 if (nowAligned) {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => { });
                 }
             }
         }
     }, [heading, qibla.bearing, dialAngle, needleAngle]);
+
+    useEffect(() => {
+        if (isAligned) {
+            pulseScale.value = withRepeat(
+                withSequence(
+                    withTiming(1.06, { duration: 750, easing: Easing.inOut(Easing.ease) }),
+                    withTiming(1, { duration: 750, easing: Easing.inOut(Easing.ease) })
+                ),
+                -1,
+                false
+            );
+            pulseOpacity.value = withRepeat(
+                withSequence(
+                    withTiming(0.75, { duration: 750 }),
+                    withTiming(0.2, { duration: 750 })
+                ),
+                -1,
+                false
+            );
+        } else {
+            pulseScale.value = withTiming(1, { duration: 200 });
+            pulseOpacity.value = withTiming(0, { duration: 200 });
+        }
+    }, [isAligned, pulseScale, pulseOpacity]);
 
     const dialAnimatedStyle = useAnimatedStyle(() => ({
         transform: [{ rotate: `${dialAngle.value}deg` }]
@@ -195,189 +247,242 @@ export function QiblaScreen() {
         transform: [{ rotate: `${needleAngle.value}deg` }]
     }));
 
+    const counterDialAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ rotate: `${-dialAngle.value}deg` }]
+    }));
+
+    const haloAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: pulseScale.value }],
+        opacity: pulseOpacity.value
+    }));
+
+    const rotateInstruction = useMemo(() => {
+        if (heading === null) return 'Hold phone flat to calibrate compass';
+        const signed = ((qibla.bearing - heading + 540) % 360) - 180;
+        const absDiff = Math.round(Math.abs(signed));
+        if (absDiff <= 5) return 'You are facing the Qibla';
+        return signed > 0
+            ? `Rotate the phone ${absDiff}° to the right`
+            : `Rotate the phone ${absDiff}° to the left`;
+    }, [heading, qibla.bearing]);
+
+    const kaabaBadgePos = useMemo(() => {
+        const rad = (qibla.bearing * Math.PI) / 180;
+        const r = 114;
+        return {
+            cx: 136 + r * Math.sin(rad),
+            cy: 136 - r * Math.cos(rad)
+        };
+    }, [qibla.bearing]);
+
     return (
         <SafeAreaView style={styles.safeArea} edges={['top']}>
             <ScrollView
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
-                <View style={styles.header}>
-                    <Text style={styles.title}>Qibla Finder</Text>
-                    <Text style={styles.subtitle}>Direction toward Al-Masjid al-Haram, Makkah</Text>
-                </View>
-
-                <View style={styles.cityCard}>
-                    <View style={styles.gpsBar}>
-                        <View style={styles.gpsInfoCol}>
-                            <Text style={styles.gpsLabel}>
-                                {gpsCoords
-                                    ? gpsLabel || 'GPS Location Active'
-                                    : gpsStatus === 'denied'
-                                    ? 'GPS Permission Denied'
-                                    : 'Using City Fallback'}
-                            </Text>
-                            <Text style={styles.gpsSubLabel}>
-                                {gpsCoords
-                                    ? `${gpsCoords.lat.toFixed(4)}°, ${gpsCoords.lng.toFixed(4)}°`
-                                    : 'Enable GPS for exact local bearing'}
-                            </Text>
+                <View style={styles.topSection}>
+                    <View style={styles.headerRow}>
+                        <View>
+                            <Text style={styles.title}>Qibla Finder</Text>
+                            {/* <Text style={styles.subtitle}>Al-Masjid al-Haram, Makkah</Text> */}
                         </View>
                         <Pressable
                             onPress={() => {
-                                Haptics.selectionAsync().catch(() => {});
+                                Haptics.selectionAsync().catch(() => { });
                                 fetchGpsLocation();
                             }}
                             disabled={isLocating}
-                            style={styles.gpsBtn}
+                            style={styles.gpsPillBtn}
                         >
                             {isLocating ? (
-                                <ActivityIndicator size="small" color={COLORS.primary} />
+                                <ActivityIndicator size="small" color="#9A5B1A" />
                             ) : gpsCoords ? (
-                                <RefreshCw size={14} color={COLORS.primary} />
+                                <RefreshCw size={13} color="#9A5B1A" />
                             ) : (
-                                <Navigation size={14} color={COLORS.primary} />
+                                <Navigation size={13} color="#9A5B1A" />
                             )}
-                            <Text style={styles.gpsBtnText}>
+                            <Text style={styles.gpsPillText}>
                                 {gpsCoords ? 'Refresh' : 'Use GPS'}
                             </Text>
                         </Pressable>
                     </View>
 
+                    <View style={styles.locationStrip}>
+                        <View style={styles.locationLeft}>
+                            <MapPin size={15} color="#9A5B1A" />
+                            <Text style={styles.locationText} numberOfLines={1}>
+                                {gpsCoords ? gpsLabel || 'GPS Active' : `City: ${city.label}`}
+                            </Text>
+                        </View>
+                        <Text style={styles.coordsText}>
+                            {activeCoords.lat.toFixed(3)}°, {activeCoords.lng.toFixed(3)}°
+                        </Text>
+                    </View>
+
                     {!gpsCoords && (
-                        <FloatingSelect
-                            label="Fallback City"
-                            icon={MapPin}
-                            value={cityKey}
-                            options={CITIES.map((c) => ({ value: c.value, label: c.label }))}
-                            onChange={setCityKey}
-                            noMargin
-                        />
+                        <View style={styles.fallbackWrap}>
+                            <FloatingSelect
+                                label="Fallback City"
+                                icon={MapPin}
+                                value={cityKey}
+                                options={CITIES.map((c) => ({ value: c.value, label: c.label }))}
+                                onChange={setCityKey}
+                                noMargin
+                            />
+                        </View>
                     )}
                 </View>
 
-                <View style={styles.compassCard}>
+                <View style={styles.centerStage}>
                     <View style={styles.compassWrap}>
+                        <View style={styles.topNotchWrap} pointerEvents="none">
+                            <Svg width={18} height={14} viewBox="0 0 18 14">
+                                <Polygon points="9,12 2,2 16,2" fill="#E68A3E" />
+                            </Svg>
+                        </View>
+
+                        <Animated.View
+                            style={[styles.pulseHalo, haloAnimatedStyle]}
+                            pointerEvents="none"
+                        />
+
                         <Animated.View style={[styles.compassLayer, dialAnimatedStyle]}>
-                            <Svg width={240} height={240} viewBox="0 0 240 240">
+                            <Svg width={272} height={272} viewBox="0 0 272 272">
+                                <Defs>
+                                    <RadialGradient id="compassGlow" cx="50%" cy="45%" r="55%">
+                                        <Stop offset="0%" stopColor="#FFE8C2" stopOpacity="0.85" />
+                                        <Stop offset="65%" stopColor="#FFF5E4" stopOpacity="0.45" />
+                                        <Stop offset="100%" stopColor="#FAF7F1" stopOpacity="0.1" />
+                                    </RadialGradient>
+                                </Defs>
+
                                 <Circle
-                                    cx={120}
-                                    cy={120}
-                                    r={108}
-                                    fill={COLORS.canvas}
-                                    stroke={isAligned ? COLORS.primary : COLORS.border}
-                                    strokeWidth={isAligned ? 3 : 2}
-                                />
-                                <Circle
-                                    cx={120}
-                                    cy={120}
-                                    r={86}
-                                    fill={COLORS.surface}
-                                    stroke={COLORS.borderSubtle}
-                                    strokeWidth={1.5}
+                                    cx={136}
+                                    cy={136}
+                                    r={114}
+                                    fill="url(#compassGlow)"
+                                    stroke={isAligned ? '#E68A3E' : '#DFC39D'}
+                                    strokeWidth={isAligned ? 2.5 : 2}
                                 />
 
+                                {INTERCARDINAL_DOTS.map((d) => (
+                                    <Circle
+                                        key={d.angle}
+                                        cx={d.cx}
+                                        cy={d.cy}
+                                        r={2.5}
+                                        fill="#B89B74"
+                                    />
+                                ))}
+
                                 <SvgText
-                                    x={120}
-                                    y={28}
+                                    x={136}
+                                    y={45}
                                     textAnchor="middle"
-                                    fontSize={13}
+                                    fontSize={16}
                                     fontWeight="700"
-                                    fill={COLORS.primary}
+                                    fill="#1F2937"
                                 >
                                     N
                                 </SvgText>
                                 <SvgText
-                                    x={214}
-                                    y={125}
+                                    x={231}
+                                    y={142}
                                     textAnchor="middle"
-                                    fontSize={12}
-                                    fontWeight="600"
-                                    fill={COLORS.textMuted}
+                                    fontSize={16}
+                                    fontWeight="700"
+                                    fill="#1F2937"
                                 >
                                     E
                                 </SvgText>
                                 <SvgText
-                                    x={120}
-                                    y={220}
+                                    x={136}
+                                    y={238}
                                     textAnchor="middle"
-                                    fontSize={12}
-                                    fontWeight="600"
-                                    fill={COLORS.textMuted}
+                                    fontSize={16}
+                                    fontWeight="700"
+                                    fill="#1F2937"
                                 >
                                     S
                                 </SvgText>
                                 <SvgText
-                                    x={26}
-                                    y={125}
+                                    x={41}
+                                    y={142}
                                     textAnchor="middle"
-                                    fontSize={12}
-                                    fontWeight="600"
-                                    fill={COLORS.textMuted}
+                                    fontSize={16}
+                                    fontWeight="700"
+                                    fill="#1F2937"
                                 >
                                     W
                                 </SvgText>
                             </Svg>
+
+                            <Animated.View
+                                style={[
+                                    styles.kaabaBadge,
+                                    {
+                                        left: kaabaBadgePos.cx - 18,
+                                        top: kaabaBadgePos.cy - 18
+                                    },
+                                    counterDialAnimatedStyle
+                                ]}
+                            >
+                                <Image
+                                    source={kaabaIcon}
+                                    style={styles.kaabaBadgeImg}
+                                    resizeMode="contain"
+                                />
+                            </Animated.View>
                         </Animated.View>
 
                         <Animated.View
                             style={[styles.compassLayer, needleAnimatedStyle]}
                             pointerEvents="none"
                         >
-                            <Svg width={240} height={240} viewBox="0 0 240 240">
-                                <Line
-                                    x1={120}
-                                    y1={120}
-                                    x2={120}
-                                    y2={44}
-                                    stroke={COLORS.primary}
-                                    strokeWidth={4}
-                                    strokeLinecap="round"
+                            <Svg width={272} height={272} viewBox="0 0 272 272">
+                                <Polygon points="136,84 128,132 144,132" fill="#E68A3E" />
+                                <Circle
+                                    cx={136}
+                                    cy={136}
+                                    r={12}
+                                    fill="#EA6A3B"
+                                    stroke="#FFFFFF"
+                                    strokeWidth={2}
                                 />
-                                <Polygon points="120,32 111,52 129,52" fill={COLORS.primary} />
-                                <Line
-                                    x1={120}
-                                    y1={120}
-                                    x2={120}
-                                    y2={176}
-                                    stroke={COLORS.border}
-                                    strokeWidth={3}
-                                    strokeLinecap="round"
-                                />
-                                <Circle cx={120} cy={120} r={8} fill={COLORS.primary} />
-                                <Circle cx={120} cy={120} r={3.5} fill="#FFFFFF" />
                             </Svg>
                         </Animated.View>
                     </View>
 
-                    <View style={[styles.bearingBadge, isAligned && styles.alignedBadge]}>
-                        <Compass
-                            size={16}
-                            color={isAligned ? COLORS.successText : COLORS.primary}
-                        />
+                    <Text style={styles.angleReadout}>{Math.round(qibla.bearing)}°</Text>
+                    <Text style={styles.angleSubtitle}>Device&apos;s angle to qibla</Text>
+
+                    <View
+                        style={[
+                            styles.instructionPill,
+                            isAligned && styles.instructionPillAligned
+                        ]}
+                    >
                         <Text
                             style={[
-                                styles.bearingBadgeText,
-                                isAligned && styles.alignedBadgeText
+                                styles.instructionText,
+                                isAligned && styles.instructionTextAligned
                             ]}
                         >
-                            {isAligned
-                                ? `Facing Qibla (${qibla.bearing}°)`
-                                : `${qibla.bearing}° ${getCardinalDirection(qibla.bearing)} from True North`}
+                            {rotateInstruction}
                         </Text>
                     </View>
-
-                    <Text style={styles.sensorNote}>
-                        {heading !== null
-                            ? `Live Compass: ${heading}° ${getCardinalDirection(heading)} • Hold phone flat`
-                            : 'Uses GPS + Magnetometer (Compass) sensor; move phone in a figure-8 to calibrate'}
-                    </Text>
                 </View>
 
                 <View style={styles.statsRow}>
                     <View style={styles.statBox}>
-                        <Text style={styles.statLabel}>Qibla Angle</Text>
-                        <Text style={styles.statValue}>{qibla.bearing}°</Text>
-                        <Text style={styles.statHint}>{getCardinalDirection(qibla.bearing)} direction</Text>
+                        <Text style={styles.statLabel}>Compass Heading</Text>
+                        <Text style={styles.statValue}>
+                            {heading !== null
+                                ? `${heading}° ${getCardinalDirection(heading)}`
+                                : '—'}
+                        </Text>
+                        <Text style={styles.statHint}>Live magnetometer</Text>
                     </View>
                     <View style={styles.statBox}>
                         <Text style={styles.statLabel}>Distance to Kaaba</Text>
@@ -386,7 +491,7 @@ export function QiblaScreen() {
                     </View>
                 </View>
             </ScrollView>
-        </SafeAreaView>
+        </SafeAreaView >
     );
 }
 
