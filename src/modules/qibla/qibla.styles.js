@@ -21,7 +21,54 @@ export const styles = StyleSheet.create({
         marginTop: 2
     },
     cityCard: {
-        marginBottom: SPACING.lg
+        marginBottom: SPACING.md,
+        gap: SPACING.sm
+    },
+    gpsBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: COLORS.surface,
+        borderRadius: RADII.card,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        paddingHorizontal: SPACING.md,
+        paddingVertical: SPACING.sm,
+        gap: SPACING.sm
+    },
+    gpsInfoCol: {
+        flex: 1,
+        gap: 0
+    },
+    gpsLabel: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 13,
+        lineHeight: 17,
+        color: COLORS.textPrimary,
+        includeFontPadding: false
+    },
+    gpsSubLabel: {
+        ...TYPOGRAPHY.caption,
+        lineHeight: 15,
+        includeFontPadding: false,
+        ...TYPOGRAPHY.tabular
+    },
+    gpsBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: SPACING.md,
+        paddingVertical: 4,
+        borderRadius: RADII.pill,
+        backgroundColor: COLORS.primarySoft,
+        borderWidth: 1,
+        borderColor: COLORS.primaryBorder
+    },
+    gpsBtnText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 12,
+        color: COLORS.primary,
+        includeFontPadding: false
     },
     compassCard: {
         backgroundColor: COLORS.surface,
@@ -37,14 +84,34 @@ export const styles = StyleSheet.create({
         height: 240,
         alignItems: 'center',
         justifyContent: 'center',
-        marginVertical: SPACING.md
+        marginVertical: SPACING.md,
+        position: 'relative'
+    },
+    compassLayer: {
+        position: 'absolute',
+        width: 240,
+        height: 240,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    alignedBadge: {
+        backgroundColor: COLORS.successBg,
+        borderColor: COLORS.successBorder
+    },
+    alignedBadgeText: {
+        color: COLORS.successText
+    },
+    sensorNote: {
+        ...TYPOGRAPHY.caption,
+        textAlign: 'center',
+        marginTop: SPACING.sm
     },
     bearingBadge: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: SPACING.xs,
-        paddingHorizontal: SPACING.md,
-        paddingVertical: 6,
+        paddingHorizontal: SPACING.xl,
+        paddingVertical: 3,
         borderRadius: RADII.pill,
         backgroundColor: COLORS.primarySoft,
         borderWidth: 1,
@@ -55,6 +122,7 @@ export const styles = StyleSheet.create({
         fontFamily: FONTS.bold,
         fontSize: 13,
         color: COLORS.primary,
+        includeFontPadding: false,
         ...TYPOGRAPHY.tabular
     },
     statsRow: {
