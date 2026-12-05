@@ -98,6 +98,7 @@ export function DashboardScreen() {
     const [institutes, setInstitutes] = useState([]);
     const [dailySummary, setDailySummary] = useState(null);
     const [studentStats, setStudentStats] = useState(null);
+    const [myAttendanceSummary, setMyAttendanceSummary] = useState(null);
     const [recentActivity, setRecentActivity] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -120,6 +121,10 @@ export function DashboardScreen() {
         setAvatarFailed(false);
     }, [photoUri]);
 
+    const canSeeStaffStats = hasPermission('monthly') || hasPermission('live');
+    const canSeeStudentStats = hasPermission('admissions') || hasPermission('leads');
+    const myUserId = user?.bioUserId || user?.userId || user?.id;
+
     const loadDashboard = useCallback(
         async (isRefresh = false) => {
             if (isRefresh) setIsRefreshing(true);
@@ -129,7 +134,7 @@ export function DashboardScreen() {
                 const instParam = selectedInstituteId || 'all';
                 const requests = [apiClient.get('/api/institutes').catch(() => null)];
 
-                if (hasPermission('monthly') || hasPermission('live')) {
+                if (canSeeStaffStats) {
                     requests.push(
                         apiClient
                             .get(`/api/reports/daily-attendance?instituteId=${instParam}`)
@@ -139,7 +144,7 @@ export function DashboardScreen() {
                     requests.push(Promise.resolve(null));
                 }
 
-                if (hasPermission('admissions') || hasPermission('leads')) {
+                if (canSeeStudentStats) {
                     requests.push(
                         apiClient
                             .get(`/api/students/stats?instituteId=${instParam}`)
@@ -155,7 +160,29 @@ export function DashboardScreen() {
                     requests.push(Promise.resolve(null));
                 }
 
-                const [instRes, dailyRes, statsRes, usersRes] = await Promise.all(requests);
+                if ((!canSeeStaffStats || !canSeeStudentStats) && myUserId) {
+                    const now = new Date();
+                    const yyyy = now.getFullYear();
+                    const mm = String(now.getMonth() + 1).padStart(2, '0');
+                    const dd = String(now.getDate()).padStart(2, '0');
+                    const startDate = `${yyyy}-${mm}-01`;
+                    const endDate = `${yyyy}-${mm}-${dd}`;
+                    requests.push(
+                        apiClient
+                            .get(
+                                `/api/reports/profile-attendance?userId=${encodeURIComponent(
+                                    myUserId
+                                )}&startDate=${startDate}&endDate=${endDate}&instituteId=${instParam}`
+                            )
+                            .catch(() => null)
+                    );
+                } else {
+                    requests.push(Promise.resolve(null));
+                }
+
+                const [instRes, dailyRes, statsRes, usersRes, myAttRes] = await Promise.all(
+                    requests
+                );
 
                 const photoMap = {};
                 if (usersRes?.success && Array.isArray(usersRes.users)) {
@@ -207,12 +234,18 @@ export function DashboardScreen() {
                 } else {
                     setStudentStats(null);
                 }
+
+                if (myAttRes?.success && myAttRes?.report?.summary) {
+                    setMyAttendanceSummary(myAttRes.report.summary);
+                } else {
+                    setMyAttendanceSummary(null);
+                }
             } finally {
                 setIsLoading(false);
                 setIsRefreshing(false);
             }
         },
-        [selectedInstituteId, hasPermission]
+        [selectedInstituteId, hasPermission, canSeeStaffStats, canSeeStudentStats, myUserId]
     );
 
     useEffect(() => {
@@ -373,6 +406,11 @@ export function DashboardScreen() {
                     presentCount={dailySummary?.presentCount ?? 0}
                     totalEmployees={dailySummary?.totalEmployees ?? 0}
                     totalStudents={studentStats?.totalStudents ?? 0}
+                    showStaffStats={canSeeStaffStats}
+                    showStudentStats={canSeeStudentStats}
+                    myPresentDays={myAttendanceSummary?.presentDays ?? 0}
+                    myWorkingDays={myAttendanceSummary?.workingDays ?? 0}
+                    myLateDays={myAttendanceSummary?.lateDays ?? 0}
                     isLoading={isLoading}
                 />
 

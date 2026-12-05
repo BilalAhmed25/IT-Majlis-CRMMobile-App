@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image } from 'react-native';
-import { Users, GraduationCap } from 'lucide-react-native';
+import { Users, GraduationCap, UserCheck, Clock } from 'lucide-react-native';
 import itMajlisLogo from '../../../assets/it-majlis-logo.png';
 import darbarBg from '../../../assets/darbar-bg.jpg';
 import { styles } from './todayOverviewCard.styles';
@@ -10,12 +10,21 @@ export function TodayOverviewCard({
     presentCount = 0,
     totalEmployees = 0,
     totalStudents = 0,
+    showStaffStats = true,
+    showStudentStats = true,
+    myPresentDays = 0,
+    myWorkingDays = 0,
+    myLateDays = 0,
     isLoading = false
 }) {
+    const leftNumerator = showStaffStats ? presentCount : myPresentDays;
+    const leftDenominator = showStaffStats ? totalEmployees : myWorkingDays;
     const ratio =
-        totalEmployees > 0
-            ? Math.min(100, Math.max(8, Math.round((presentCount / totalEmployees) * 100)))
+        leftDenominator > 0
+            ? Math.min(100, Math.max(8, Math.round((leftNumerator / leftDenominator) * 100)))
             : 0;
+    const LeftIcon = showStaffStats ? Users : UserCheck;
+    const RightIcon = showStudentStats ? GraduationCap : Clock;
 
     return (
         <View style={styles.card}>
@@ -44,15 +53,17 @@ export function TodayOverviewCard({
                     <View style={styles.leftCol}>
                         <View style={styles.statRow}>
                             <View style={styles.statIconWrap}>
-                                <Users size={19} color="#86EFAC" />
+                                <LeftIcon size={19} color="#86EFAC" />
                             </View>
                             <View style={styles.statTextCol}>
-                                <Text style={styles.statLabel}>Staff Present</Text>
+                                <Text style={styles.statLabel}>
+                                    {showStaffStats ? 'Staff Present' : 'My Attendance'}
+                                </Text>
                                 <View style={styles.valueProgressRow}>
                                     <Text style={styles.statValue}>
-                                        {isLoading ? '—' : `${presentCount} / ${totalEmployees}`}
+                                        {isLoading ? '—' : `${leftNumerator} / ${leftDenominator}`}
                                     </Text>
-                                    {!isLoading && totalEmployees > 0 && (
+                                    {!isLoading && leftDenominator > 0 && (
                                         <View style={styles.progressTrack}>
                                             <View
                                                 style={[
@@ -72,13 +83,13 @@ export function TodayOverviewCard({
                     <View style={styles.rightCol}>
                         <View style={styles.studentsBlock}>
                             <View style={styles.studentsHeader}>
-                                <GraduationCap size={17} color="#86EFAC" />
+                                <RightIcon size={17} color="#86EFAC" />
                                 <Text style={styles.studentsLabel} numberOfLines={1}>
-                                    Enrolled Students
+                                    {showStudentStats ? 'Enrolled Students' : 'My Lates'}
                                 </Text>
                             </View>
                             <Text style={styles.studentsValue}>
-                                {isLoading ? '—' : totalStudents}
+                                {isLoading ? '—' : showStudentStats ? totalStudents : myLateDays}
                             </Text>
                         </View>
                     </View>
