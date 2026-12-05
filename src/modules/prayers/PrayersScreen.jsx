@@ -1,14 +1,40 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Location from 'expo-location';
+import * as Notifications from 'expo-notifications';
 import * as Haptics from 'expo-haptics';
-import { Bell, BellOff, MapPin, Sun, Moon, Sunrise, Sunset, Clock } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
+import {
+    Bell,
+    BellOff,
+    MapPin,
+    Sun,
+    Moon,
+    Sunrise,
+    Sunset,
+    Clock,
+    Navigation,
+    RefreshCw
+} from 'lucide-react-native';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
 import { COLORS } from '../../theme/theme.styles';
 import { styles } from './prayers.styles';
 
 const ALERTS_STORAGE_KEY = 'crm_prayer_alerts_enabled';
+const TIMINGS_CACHE_KEY = 'crm_prayer_timings_cache_v1';
+
+Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false
+    })
+});
 
 const CITIES = [
     { value: 'lahore', label: 'Lahore, PK', lat: 31.5204, lng: 74.3587, tz: 5 },
@@ -19,6 +45,15 @@ const CITIES = [
     { value: 'multan', label: 'Multan, PK', lat: 30.1575, lng: 71.5249, tz: 5 }
 ];
 
+const PRAYER_THEMES = {
+    fajr: { bg: '#101D3D', bgLight: '#284582', accent: '#93C5FD', mode: 'moon' },
+    sunrise: { bg: '#7C2D12', bgLight: '#C2591B', accent: '#FDE68A', mode: 'sunrise' },
+    dhuhr: { bg: '#053822', bgLight: '#136B44', accent: '#86EFAC', mode: 'sun' },
+    asr: { bg: '#6B2F10', bgLight: '#B45309', accent: '#FDBA74', mode: 'sun' },
+    maghrib: { bg: '#431636', bgLight: '#833062', accent: '#FDBA74', mode: 'sunset' },
+    isha: { bg: '#0B1224', bgLight: '#1E2F57', accent: '#C4B5FD', mode: 'moon' }
+};
+
 function dtr(d) {
     return (d * Math.PI) / 180;
 }
@@ -27,7 +62,7 @@ function rtd(r) {
     return (r * 180) / Math.PI;
 }
 
-function computeSolarPrayers(date, lat, lng, tz) {
+function computeSolarFallback(date, lat, lng, tz) {
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
     const day = date.getDate();
@@ -47,7 +82,6 @@ function computeSolarPrayers(date, lat, lng, tz) {
     const RA = rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15;
     const decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
     const eqt = q / 15 - ((RA + 24) % 24);
-
     const dhuhr = 12 + tz - lng / 15 - eqt;
 
     const hourAngle = (angle) => {
@@ -60,14 +94,21 @@ function computeSolarPrayers(date, lat, lng, tz) {
 
     const asrAngle = -rtd(Math.atan(1 / (2 + Math.tan(dtr(Math.abs(lat - decl))))));
 
-    return [
-        { id: 'fajr', name: 'Fajr', sub: 'Dawn prayer', hours: dhuhr - hourAngle(18), icon: Moon },
-        { id: 'sunrise', name: 'Sunrise', sub: 'Tulu-e-Aftab', hours: dhuhr - hourAngle(0.833), icon: Sunrise },
-        { id: 'dhuhr', name: 'Dhuhr', sub: 'Midday prayer', hours: dhuhr + 0.03, icon: Sun },
-        { id: 'asr', name: 'Asr', sub: 'Hanafi afternoon', hours: dhuhr + hourAngle(asrAngle), icon: Clock },
-        { id: 'maghrib', name: 'Maghrib', sub: 'Sunset prayer', hours: dhuhr + hourAngle(0.833), icon: Sunset },
-        { id: 'isha', name: 'Isha', sub: 'Night prayer', hours: dhuhr + hourAngle(18), icon: Moon }
-    ];
+    return {
+        Fajr: dhuhr - hourAngle(18),
+        Sunrise: dhuhr - hourAngle(0.833),
+        Dhuhr: dhuhr + 0.03,
+        Asr: dhuhr + hourAngle(asrAngle),
+        Maghrib: dhuhr + hourAngle(0.833),
+        Isha: dhuhr + hourAngle(18)
+    };
+}
+
+function parseAladhanTimeToHours(timeStr) {
+    if (!timeStr) return null;
+    const match = String(timeStr).match(/(\d{1,2}):(\d{2})/);
+    if (!match) return null;
+    return Number(match[1]) + Number(match[2]) / 60;
 }
 
 function formatHour(h) {
@@ -79,8 +120,58 @@ function formatHour(h) {
     return `${String(hrs12).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${suffix}`;
 }
 
+function CardBackgroundArt({ mode, accent }) {
+    if (mode === 'moon') {
+        return (
+            <Svg width={130} height={110} viewBox="0 0 130 110">
+                <Path
+                    d="M58 18 C36 22, 22 44, 28 66 C34 88, 56 100, 78 94 C60 90, 48 76, 46 58 C44 40, 50 26, 58 18 Z"
+                    fill={accent}
+                />
+                <Circle cx={88} cy={34} r={3} fill={accent} />
+                <Circle cx={104} cy={56} r={2.2} fill={accent} />
+                <Circle cx={74} cy={52} r={1.8} fill={accent} />
+            </Svg>
+        );
+    }
+    if (mode === 'sunset' || mode === 'sunrise') {
+        return (
+            <Svg width={140} height={110} viewBox="0 0 140 110">
+                <Circle cx={62} cy={78} r={28} fill={accent} />
+                <Line x1={16} y1={84} x2={116} y2={84} stroke={accent} strokeWidth={4} strokeLinecap="round" />
+                <Line x1={26} y1={96} x2={98} y2={96} stroke={accent} strokeWidth={3} strokeLinecap="round" />
+                <Line x1={62} y1={32} x2={62} y2={42} stroke={accent} strokeWidth={3} strokeLinecap="round" />
+                <Line x1={28} y1={48} x2={36} y2={54} stroke={accent} strokeWidth={3} strokeLinecap="round" />
+                <Line x1={96} y1={48} x2={88} y2={54} stroke={accent} strokeWidth={3} strokeLinecap="round" />
+            </Svg>
+        );
+    }
+    return (
+        <Svg width={130} height={115} viewBox="0 0 130 115">
+            <Circle cx={52} cy={66} r={24} fill={accent} />
+            <Line x1={52} y1={24} x2={52} y2={34} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
+            <Line x1={52} y1={98} x2={52} y2={108} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
+            <Line x1={12} y1={66} x2={22} y2={66} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
+            <Line x1={82} y1={66} x2={92} y2={66} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
+            <Line x1={24} y1={38} x2={31} y2={45} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
+            <Line x1={73} y1={87} x2={80} y2={94} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
+            <Line x1={80} y1={38} x2={73} y2={45} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
+            <Line x1={31} y1={87} x2={24} y2={94} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
+        </Svg>
+    );
+}
+
 export function PrayersScreen() {
     const [cityKey, setCityKey] = useState('lahore');
+    const [gpsCoords, setGpsCoords] = useState(null);
+    const [gpsLabel, setGpsLabel] = useState('');
+    const [isLocating, setIsLocating] = useState(false);
+
+    const [timingsMap, setTimingsMap] = useState(null);
+    const [hijriLabel, setHijriLabel] = useState('');
+    const [sourceLabel, setSourceLabel] = useState('AlAdhan (Karachi • Hanafi)');
+    const [notifGranted, setNotifGranted] = useState(false);
+
     const [alerts, setAlerts] = useState({
         fajr: true,
         dhuhr: true,
@@ -88,6 +179,9 @@ export function PrayersScreen() {
         maghrib: true,
         isha: true
     });
+
+    const city = useMemo(() => CITIES.find((c) => c.value === cityKey) || CITIES[0], [cityKey]);
+    const activeCoords = gpsCoords || { lat: city.lat, lng: city.lng };
 
     useEffect(() => {
         AsyncStorage.getItem(ALERTS_STORAGE_KEY)
@@ -97,6 +191,215 @@ export function PrayersScreen() {
             .catch(() => {});
     }, []);
 
+    const ensureNotificationPermission = useCallback(async () => {
+        try {
+            if (Platform.OS === 'android') {
+                await Notifications.setNotificationChannelAsync('prayer-alerts', {
+                    name: 'Prayer Alerts',
+                    importance: Notifications.AndroidImportance.HIGH,
+                    sound: 'default'
+                });
+            }
+            const existing = await Notifications.getPermissionsAsync();
+            if (existing.status === 'granted') {
+                setNotifGranted(true);
+                return true;
+            }
+            const asked = await Notifications.requestPermissionsAsync();
+            const ok = asked.status === 'granted';
+            setNotifGranted(ok);
+            return ok;
+        } catch (_) {
+            setNotifGranted(false);
+            return false;
+        }
+    }, []);
+
+    useEffect(() => {
+        ensureNotificationPermission();
+    }, [ensureNotificationPermission]);
+
+    const fetchGps = useCallback(async () => {
+        setIsLocating(true);
+        try {
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            if (status !== 'granted') {
+                setGpsCoords(null);
+                return;
+            }
+            const pos = await Location.getCurrentPositionAsync({
+                accuracy: Location.Accuracy.Balanced
+            });
+            const { latitude, longitude } = pos.coords;
+            setGpsCoords({ lat: latitude, lng: longitude });
+            try {
+                const places = await Location.reverseGeocodeAsync({ latitude, longitude });
+                if (places?.[0]) {
+                    const p = places[0];
+                    setGpsLabel([p.city || p.subregion, p.country].filter(Boolean).join(', '));
+                }
+            } catch (_) {}
+        } catch (_) {
+            // Keep fallback
+        } finally {
+            setIsLocating(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchGps();
+    }, [fetchGps]);
+
+    useEffect(() => {
+        let mounted = true;
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const dateKey = `${yyyy}-${mm}-${dd}`;
+        const cacheKey = `${dateKey}_${activeCoords.lat.toFixed(2)}_${activeCoords.lng.toFixed(2)}`;
+
+        const loadTimings = async () => {
+            try {
+                const cachedRaw = await AsyncStorage.getItem(TIMINGS_CACHE_KEY);
+                if (cachedRaw) {
+                    const cached = JSON.parse(cachedRaw);
+                    if (cached.cacheKey === cacheKey && cached.timings && mounted) {
+                        setTimingsMap(cached.timings);
+                        if (cached.hijri) setHijriLabel(cached.hijri);
+                        setSourceLabel('AlAdhan (Karachi • Hanafi)');
+                        return;
+                    }
+                }
+            } catch (_) {}
+
+            try {
+                const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${activeCoords.lat}&longitude=${activeCoords.lng}&method=1&school=1`;
+                const resp = await fetch(url);
+                const json = await resp.json();
+                if (json?.code === 200 && json?.data?.timings && mounted) {
+                    const t = json.data.timings;
+                    const parsed = {
+                        Fajr: parseAladhanTimeToHours(t.Fajr),
+                        Sunrise: parseAladhanTimeToHours(t.Sunrise),
+                        Dhuhr: parseAladhanTimeToHours(t.Dhuhr),
+                        Asr: parseAladhanTimeToHours(t.Asr),
+                        Maghrib: parseAladhanTimeToHours(t.Maghrib),
+                        Isha: parseAladhanTimeToHours(t.Isha)
+                    };
+                    const h = json.data.date?.hijri;
+                    const hijriStr = h
+                        ? `${h.day} ${h.month?.en || ''} ${h.year}`
+                        : '';
+                    setTimingsMap(parsed);
+                    setHijriLabel(hijriStr);
+                    setSourceLabel('AlAdhan (Karachi • Hanafi)');
+                    await AsyncStorage.setItem(
+                        TIMINGS_CACHE_KEY,
+                        JSON.stringify({ cacheKey, timings: parsed, hijri: hijriStr })
+                    );
+                    return;
+                }
+            } catch (_) {}
+
+            if (mounted) {
+                const tz = -now.getTimezoneOffset() / 60;
+                setTimingsMap(computeSolarFallback(now, activeCoords.lat, activeCoords.lng, tz));
+                setSourceLabel('Offline Solar Fallback');
+            }
+        };
+
+        loadTimings();
+        return () => {
+            mounted = false;
+        };
+    }, [activeCoords.lat, activeCoords.lng]);
+
+    const now = new Date();
+    const nowHours = now.getHours() + now.getMinutes() / 60;
+
+    const prayers = useMemo(() => {
+        const tz = -now.getTimezoneOffset() / 60;
+        const t = timingsMap || computeSolarFallback(now, activeCoords.lat, activeCoords.lng, tz);
+        return [
+            {
+                id: 'fajr',
+                name: 'Fajr',
+                sub: `Qaza after Sunrise (${formatHour(t.Sunrise)})`,
+                hours: t.Fajr,
+                icon: Moon
+            },
+            {
+                id: 'sunrise',
+                name: 'Sunrise',
+                sub: 'Makruh window (~20m)',
+                hours: t.Sunrise,
+                icon: Sunrise
+            },
+            {
+                id: 'dhuhr',
+                name: 'Dhuhr',
+                sub: `Qaza after Asr (${formatHour(t.Asr)})`,
+                hours: t.Dhuhr,
+                icon: Sun
+            },
+            {
+                id: 'asr',
+                name: 'Asr',
+                sub: `Qaza at Maghrib (${formatHour(t.Maghrib)})`,
+                hours: t.Asr,
+                icon: Clock
+            },
+            {
+                id: 'maghrib',
+                name: 'Maghrib',
+                sub: `Qaza after Isha (${formatHour(t.Isha)})`,
+                hours: t.Maghrib,
+                icon: Sunset
+            },
+            {
+                id: 'isha',
+                name: 'Isha',
+                sub: `Qaza at Fajr (${formatHour(t.Fajr)})`,
+                hours: t.Isha,
+                icon: Moon
+            }
+        ];
+    }, [timingsMap, activeCoords.lat, activeCoords.lng]);
+
+    useEffect(() => {
+        if (!notifGranted || prayers.length === 0) return;
+
+        const syncNotifications = async () => {
+            try {
+                await Notifications.cancelAllScheduledNotificationsAsync();
+                for (const p of prayers) {
+                    if (p.id === 'sunrise' || !alerts[p.id]) continue;
+                    const totalMins = Math.round(((p.hours + 24) % 24) * 60);
+                    const hour = Math.floor(totalMins / 60) % 24;
+                    const minute = totalMins % 60;
+                    await Notifications.scheduleNotificationAsync({
+                        content: {
+                            title: `${p.name} Prayer Time`,
+                            body: `It is time for ${p.name} (${formatHour(p.hours)}).`,
+                            sound: 'default'
+                        },
+                        trigger: {
+                            type: Notifications.SchedulableTriggerInputTypes.DAILY,
+                            hour,
+                            minute,
+                            channelId: Platform.OS === 'android' ? 'prayer-alerts' : undefined
+                        }
+                    });
+                }
+            } catch (_) {
+                // Scheduling unavailable on web/emulator without notification service
+            }
+        };
+
+        syncNotifications();
+    }, [notifGranted, prayers, alerts]);
+
     const toggleAlert = (id) => {
         Haptics.selectionAsync().catch(() => {});
         setAlerts((prev) => {
@@ -105,15 +408,6 @@ export function PrayersScreen() {
             return next;
         });
     };
-
-    const city = useMemo(() => CITIES.find((c) => c.value === cityKey) || CITIES[0], [cityKey]);
-    const now = new Date();
-    const nowHours = now.getHours() + now.getMinutes() / 60;
-
-    const prayers = useMemo(
-        () => computeSolarPrayers(now, city.lat, city.lng, city.tz),
-        [city, now.getDate(), now.getMonth(), now.getFullYear()]
-    );
 
     const nextPrayer = useMemo(() => {
         const upcoming = prayers.find((p) => p.hours > nowHours);
@@ -134,41 +428,101 @@ export function PrayersScreen() {
         year: 'numeric'
     });
 
+    const activeTheme = PRAYER_THEMES[nextPrayer.id] || PRAYER_THEMES.dhuhr;
+    const enabledCount = Object.values(alerts).filter(Boolean).length;
+
+    const sunriseObj = prayers.find((p) => p.id === 'sunrise');
+    const dhuhrObj = prayers.find((p) => p.id === 'dhuhr');
+    const maghribObj = prayers.find((p) => p.id === 'maghrib');
+
     return (
         <SafeAreaView style={styles.safeArea} edges={['top']}>
             <ScrollView
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
-                <View style={styles.header}>
-                    <Text style={styles.title}>Prayers &amp; Alerts</Text>
-                    <Text style={styles.subtitle}>{todayLabel}</Text>
+                <View style={styles.headerRow}>
+                    <View style={styles.headerTextCol}>
+                        <Text style={styles.title}>Prayers &amp; Alerts</Text>
+                    </View>
+                    <Pressable
+                        onPress={() => {
+                            Haptics.selectionAsync().catch(() => {});
+                            fetchGps();
+                        }}
+                        disabled={isLocating}
+                        style={styles.gpsPillBtn}
+                    >
+                        {isLocating ? (
+                            <ActivityIndicator size="small" color={COLORS.primary} />
+                        ) : gpsCoords ? (
+                            <RefreshCw size={13} color={COLORS.primary} />
+                        ) : (
+                            <Navigation size={13} color={COLORS.primary} />
+                        )}
+                        <Text style={styles.gpsPillText}>
+                            {gpsCoords ? gpsLabel || 'GPS Active' : 'Use GPS'}
+                        </Text>
+                    </Pressable>
                 </View>
 
-                <View style={styles.cityWrap}>
-                    <FloatingSelect
-                        label="City Timings"
-                        icon={MapPin}
-                        value={cityKey}
-                        options={CITIES.map((c) => ({ value: c.value, label: c.label }))}
-                        onChange={setCityKey}
-                        noMargin
-                    />
-                </View>
+                {!gpsCoords && (
+                    <View style={styles.cityWrap}>
+                        <FloatingSelect
+                            label="City Timings"
+                            icon={MapPin}
+                            value={cityKey}
+                            options={CITIES.map((c) => ({ value: c.value, label: c.label }))}
+                            onChange={setCityKey}
+                            noMargin
+                        />
+                    </View>
+                )}
 
                 <View style={styles.nextCard}>
-                    <View>
+                    <LinearGradient
+                        colors={[activeTheme.bg, activeTheme.bgLight]}
+                        start={{ x: 0, y: 0.5 }}
+                        end={{ x: 1, y: 0.5 }}
+                        style={StyleSheet.absoluteFill}
+                        pointerEvents="none"
+                    />
+
+                    <View style={styles.nextArtBottomRight} pointerEvents="none">
+                        <CardBackgroundArt mode={activeTheme.mode} accent={activeTheme.accent} />
+                    </View>
+
+                    <View style={styles.nextTopRow}>
                         <Text style={styles.nextLabel}>Upcoming Prayer</Text>
+                        <Text style={styles.nextDateText} numberOfLines={1}>
+                            {hijriLabel ? `${todayLabel} • ${hijriLabel}` : todayLabel}
+                        </Text>
+                    </View>
+
+                    <View style={styles.nextInfoCol}>
                         <Text style={styles.nextName}>{nextPrayer.name}</Text>
-                        <Text style={styles.nextCountdown}>
+                        <Text style={styles.nextTimeText}>{formatHour(nextPrayer.hours)}</Text>
+                        <Text style={[styles.nextCountdown, { color: activeTheme.accent }]}>
                             In {diffH > 0 ? `${diffH}h ` : ''}
                             {diffM}m
                         </Text>
                     </View>
-                    <View style={styles.nextTimeBox}>
-                        <Text style={styles.nextTimeText}>{formatHour(nextPrayer.hours)}</Text>
-                    </View>
                 </View>
+
+                <Pressable
+                    onPress={ensureNotificationPermission}
+                    style={styles.alertStatusBar}
+                >
+                    <View style={styles.alertStatusLeft}>
+                        <Bell size={15} color={notifGranted ? COLORS.primary : COLORS.warningText} />
+                        <Text style={styles.alertStatusText}>
+                            {notifGranted
+                                ? `Auto alerts active for ${enabledCount} prayers`
+                                : 'Tap to enable automatic prayer alerts'}
+                        </Text>
+                    </View>
+                    <Text style={styles.sourceBadgeText}>Hanafi</Text>
+                </Pressable>
 
                 <View style={styles.listCard}>
                     {prayers.map((p, idx) => {
@@ -195,7 +549,7 @@ export function PrayersScreen() {
                                             color={isNext ? COLORS.primary : COLORS.textSecondary}
                                         />
                                     </View>
-                                    <View>
+                                    <View style={styles.prayerTextCol}>
                                         <Text
                                             style={[
                                                 styles.prayerName,
@@ -204,7 +558,9 @@ export function PrayersScreen() {
                                         >
                                             {p.name}
                                         </Text>
-                                        <Text style={styles.prayerSub}>{p.sub}</Text>
+                                        <Text style={styles.prayerSub} numberOfLines={1}>
+                                            {p.sub}
+                                        </Text>
                                     </View>
                                 </View>
 
@@ -235,6 +591,34 @@ export function PrayersScreen() {
                         );
                     })}
                 </View>
+
+                <View style={styles.qazaCard}>
+                    <Text style={styles.qazaTitle}>Forbidden / Makruh Times</Text>
+                    <View style={styles.qazaGrid}>
+                        <View style={styles.qazaBox}>
+                            <Text style={styles.qazaBoxLabel}>Tulu (Sunrise)</Text>
+                            <Text style={styles.qazaBoxValue}>
+                                {sunriseObj ? formatHour(sunriseObj.hours) : '—'}
+                            </Text>
+                        </View>
+                        <View style={styles.qazaDivider} />
+                        <View style={styles.qazaBox}>
+                            <Text style={styles.qazaBoxLabel}>Zawal (Midday)</Text>
+                            <Text style={styles.qazaBoxValue}>
+                                {dhuhrObj ? formatHour(dhuhrObj.hours - 10 / 60) : '—'}
+                            </Text>
+                        </View>
+                        <View style={styles.qazaDivider} />
+                        <View style={styles.qazaBox}>
+                            <Text style={styles.qazaBoxLabel}>Ghurub (Sunset)</Text>
+                            <Text style={styles.qazaBoxValue}>
+                                {maghribObj ? formatHour(maghribObj.hours - 15 / 60) : '—'}
+                            </Text>
+                        </View>
+                    </View>
+                </View>
+
+                <Text style={styles.sourceFooter}>Source: {sourceLabel}</Text>
             </ScrollView>
         </SafeAreaView>
     );

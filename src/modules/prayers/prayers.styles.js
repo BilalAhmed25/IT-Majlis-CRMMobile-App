@@ -10,8 +10,16 @@ export const styles = StyleSheet.create({
         padding: SPACING.lg,
         paddingBottom: SPACING.xxxl
     },
-    header: {
-        marginBottom: SPACING.lg
+    headerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: SPACING.md,
+        gap: SPACING.sm,
+        marginBottom: 20
+    },
+    headerTextCol: {
+        flex: 1
     },
     title: {
         ...TYPOGRAPHY.h1
@@ -21,47 +29,122 @@ export const styles = StyleSheet.create({
         marginTop: 2,
         ...TYPOGRAPHY.tabular
     },
-    cityWrap: {
-        marginBottom: SPACING.lg
-    },
-    nextCard: {
-        backgroundColor: '#0A3B27',
-        borderRadius: 22,
-        padding: SPACING.lg,
-        marginBottom: SPACING.lg,
+    gpsPillBtn: {
         flexDirection: 'row',
         alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: SPACING.md,
+        paddingVertical: 6,
+        borderRadius: RADII.pill,
+        backgroundColor: COLORS.primarySoft,
+        borderWidth: 1,
+        borderColor: COLORS.primaryBorder
+    },
+    gpsPillText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 12,
+        color: COLORS.primary,
+        includeFontPadding: false,
+    },
+    cityWrap: {
+        marginBottom: SPACING.md
+    },
+    nextCard: {
+        borderRadius: 22,
+        paddingHorizontal: SPACING.lg,
+        paddingVertical: SPACING.xl,
+        marginBottom: SPACING.md,
+        overflow: 'hidden',
+        position: 'relative',
+        minHeight: 168,
         justifyContent: 'space-between'
+    },
+    nextArtBottomRight: {
+        position: 'absolute',
+        right: -10,
+        bottom: -20,
+        opacity: 0.28
+    },
+    nextTopRow: {
+        zIndex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: SPACING.sm
+    },
+    nextDateText: {
+        fontFamily: FONTS.medium,
+        fontSize: 11,
+        lineHeight: 14,
+        color: 'rgba(255, 255, 255, 0.85)',
+        includeFontPadding: false,
+        ...TYPOGRAPHY.tabular
+    },
+    nextInfoCol: {
+        zIndex: 1,
+        alignItems: 'flex-start'
     },
     nextLabel: {
         fontFamily: FONTS.medium,
-        fontSize: 12,
-        color: 'rgba(255, 255, 255, 0.78)'
+        fontSize: 11,
+        lineHeight: 14,
+        color: 'rgba(255, 255, 255, 0.78)',
+        includeFontPadding: false
     },
     nextName: {
         fontFamily: FONTS.bold,
-        fontSize: 24,
+        fontSize: 20,
+        lineHeight: 23,
         color: COLORS.textOnPrimary,
-        marginTop: 2
-    },
-    nextCountdown: {
-        fontFamily: FONTS.medium,
-        fontSize: 13,
-        color: '#86EFAC',
-        marginTop: 2,
-        ...TYPOGRAPHY.tabular
-    },
-    nextTimeBox: {
-        paddingHorizontal: SPACING.md,
-        paddingVertical: SPACING.sm,
-        borderRadius: RADII.pill,
-        backgroundColor: 'rgba(255, 255, 255, 0.14)'
+        marginTop: 1,
+        includeFontPadding: false
     },
     nextTimeText: {
         fontFamily: FONTS.bold,
-        fontSize: 16,
+        fontSize: 17,
+        lineHeight: 20,
         color: COLORS.textOnPrimary,
+        marginTop: 2,
+        includeFontPadding: false,
         ...TYPOGRAPHY.tabular
+    },
+    nextCountdown: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 12,
+        lineHeight: 15,
+        marginTop: 0,
+        includeFontPadding: false,
+        ...TYPOGRAPHY.tabular
+    },
+    alertStatusBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: COLORS.surface,
+        borderRadius: RADII.card,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        paddingHorizontal: SPACING.md,
+        paddingVertical: SPACING.sm,
+        marginBottom: SPACING.md,
+        gap: SPACING.sm
+    },
+    alertStatusLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.sm,
+        flex: 1
+    },
+    alertStatusText: {
+        fontFamily: FONTS.medium,
+        fontSize: 12,
+        color: COLORS.textSecondary,
+        flex: 1
+    },
+    sourceBadgeText: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 11,
+        color: COLORS.primary
     },
     listCard: {
         backgroundColor: COLORS.surface,
@@ -69,15 +152,17 @@ export const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: COLORS.border,
         paddingHorizontal: SPACING.lg,
-        paddingVertical: SPACING.xs
+        paddingVertical: SPACING.xs,
+        marginBottom: SPACING.md
     },
     prayerRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: 14,
+        paddingVertical: 13,
         borderBottomWidth: 1,
-        borderBottomColor: COLORS.borderSubtle
+        borderBottomColor: COLORS.borderSubtle,
+        gap: SPACING.sm
     },
     prayerRowLast: {
         borderBottomWidth: 0
@@ -85,7 +170,8 @@ export const styles = StyleSheet.create({
     prayerLeft: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: SPACING.md
+        gap: SPACING.md,
+        flex: 1
     },
     prayerIconCircle: {
         width: 36,
@@ -98,10 +184,15 @@ export const styles = StyleSheet.create({
     prayerIconCircleActive: {
         backgroundColor: COLORS.primarySoft
     },
+    prayerTextCol: {
+        flex: 1
+    },
     prayerName: {
         fontFamily: FONTS.semiBold,
         fontSize: 15,
-        color: COLORS.textPrimary
+        lineHeight: 19,
+        color: COLORS.textPrimary,
+        includeFontPadding: false
     },
     prayerNameActive: {
         color: COLORS.primary
@@ -109,12 +200,16 @@ export const styles = StyleSheet.create({
     prayerSub: {
         fontFamily: FONTS.regular,
         fontSize: 12,
-        color: COLORS.textMuted
+        lineHeight: 15,
+        color: COLORS.textMuted,
+        marginTop: 1,
+        includeFontPadding: false,
+        ...TYPOGRAPHY.tabular
     },
     prayerRight: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: SPACING.md
+        gap: SPACING.sm
     },
     prayerTime: {
         fontFamily: FONTS.bold,
@@ -135,5 +230,52 @@ export const styles = StyleSheet.create({
     },
     alertBtnOn: {
         backgroundColor: COLORS.primarySoft
+    },
+    qazaCard: {
+        backgroundColor: COLORS.surface,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        padding: SPACING.lg,
+        gap: SPACING.xs
+    },
+    qazaTitle: {
+        ...TYPOGRAPHY.h3,
+    },
+    qazaGrid: {
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    qazaBox: {
+        flex: 1,
+        alignItems: 'center',
+        paddingVertical: 2
+    },
+    qazaDivider: {
+        width: 1,
+        height: 28,
+        backgroundColor: COLORS.borderSubtle
+    },
+    qazaBoxLabel: {
+        ...TYPOGRAPHY.caption,
+        fontSize: 11,
+        paddingTop: 6,
+        paddingBottom: 6,
+        lineHeight: 14,
+        includeFontPadding: false
+    },
+    qazaBoxValue: {
+        fontFamily: FONTS.bold,
+        fontSize: 13,
+        lineHeight: 16,
+        color: COLORS.textPrimary,
+        marginTop: 1,
+        includeFontPadding: false,
+        ...TYPOGRAPHY.tabular
+    },
+    sourceFooter: {
+        ...TYPOGRAPHY.caption,
+        textAlign: 'center',
+        marginTop: SPACING.md
     }
 });
