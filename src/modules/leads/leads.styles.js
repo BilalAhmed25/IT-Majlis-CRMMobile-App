@@ -1,5 +1,8 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { COLORS, FONTS, RADII, SPACING, TYPOGRAPHY } from '../../theme/theme.styles';
+
+const SCREEN_WIDTH = Dimensions.get('window').width;
+export const COLLAPSED_AVATAR_OFFSET_X = -(SCREEN_WIDTH / 2 - SPACING.lg - 19);
 
 export const styles = StyleSheet.create({
     safeArea: {
@@ -245,6 +248,53 @@ export const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#053822'
     },
+    stickyTopBar: {
+        height: 54,
+        backgroundColor: '#053822',
+        paddingHorizontal: SPACING.lg,
+        justifyContent: 'center',
+        position: 'relative',
+        zIndex: 10
+    },
+    stickyBarLayer: {
+        position: 'absolute',
+        left: SPACING.lg,
+        right: SPACING.lg,
+        top: 0,
+        bottom: 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+    },
+    collapsedLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flex: 1,
+        paddingLeft: 48,
+        paddingRight: SPACING.md
+    },
+    collapsedAvatar: {
+        width: 36,
+        height: 36,
+        borderRadius: RADII.pill,
+        backgroundColor: '#0A4D30',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 255, 255, 0.35)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden'
+    },
+    collapsedAvatarText: {
+        fontFamily: FONTS.bold,
+        fontSize: 13,
+        color: '#86EFAC'
+    },
+    collapsedName: {
+        fontFamily: FONTS.bold,
+        fontSize: 16,
+        color: COLORS.textOnPrimary,
+        flex: 1
+    },
     detailScrollView: {
         flex: 1,
         backgroundColor: COLORS.canvas
@@ -258,14 +308,7 @@ export const styles = StyleSheet.create({
     detailTopBanner: {
         backgroundColor: '#053822',
         marginHorizontal: -SPACING.lg,
-        paddingBottom: 68
-    },
-    detailTopBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: SPACING.lg,
-        paddingVertical: SPACING.sm
+        height: 92
     },
     backBtn: {
         flexDirection: 'row',
@@ -306,11 +349,14 @@ export const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: COLORS.border,
         paddingHorizontal: SPACING.lg,
+        paddingTop: 74,
         paddingBottom: SPACING.lg,
         alignItems: 'center',
-        marginTop: -52
+        marginTop: -22
     },
-    detailAvatar: {
+    floatingAvatarWrap: {
+        position: 'absolute',
+        alignSelf: 'center',
         width: 140,
         height: 140,
         borderRadius: RADII.pill,
@@ -320,8 +366,7 @@ export const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
-        marginTop: -62,
-        marginBottom: SPACING.sm
+        zIndex: 20
     },
     detailAvatarImg: {
         width: '100%',

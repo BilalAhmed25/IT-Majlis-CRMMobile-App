@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, Image, ScrollView, Pressable, Linking, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, Image, Pressable, Linking, Alert } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, {
+    useSharedValue,
+    useAnimatedScrollHandler,
+    useAnimatedStyle,
+    interpolate,
+    Extrapolation,
+    runOnJS
+} from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import {
     ArrowLeft,
@@ -28,7 +36,7 @@ import { SoftCard } from '../../components/SoftCard/SoftCard';
 import { SkeletonBox } from '../../components/Skeleton/SkeletonBox';
 import { StudentFormModal } from './StudentFormModal';
 import { COLORS } from '../../theme/theme.styles';
-import { styles } from './leads.styles';
+import { styles, COLLAPSED_AVATAR_OFFSET_X } from './leads.styles';
 
 function formatDdMmmYyyy(dateVal) {
     if (!dateVal) return '—';
@@ -64,6 +72,7 @@ function getInitials(name) {
 
 export function LeadDetailScreen() {
     const router = useRouter();
+    const insets = useSafeAreaInsets();
     const { id } = useLocalSearchParams();
 
     const [record, setRecord] = useState(null);
@@ -72,6 +81,53 @@ export function LeadDetailScreen() {
     const [historyList, setHistoryList] = useState([]);
     const [isLoadingHistory, setIsLoadingHistory] = useState(false);
     const [editModalOpen, setEditModalOpen] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(false);
+
+    const scrollY = useSharedValue(0);
+
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (event) => {
+            const y = event.contentOffset.y;
+            scrollY.value = y;
+            if (y > 85 && !isCollapsed) {
+                runOnJS(setIsCollapsed)(true);
+            } else if (y <= 85 && isCollapsed) {
+                runOnJS(setIsCollapsed)(false);
+            }
+        }
+    });
+
+    const expandedBarStyle = useAnimatedStyle(() => ({
+        opacity: interpolate(scrollY.value, [35, 95], [1, 0], Extrapolation.CLAMP)
+    }));
+
+    const collapsedBarStyle = useAnimatedStyle(() => ({
+        opacity: interpolate(scrollY.value, [60, 115], [0, 1], Extrapolation.CLAMP),
+        transform: [
+            {
+                translateX: interpolate(scrollY.value, [60, 115], [24, 0], Extrapolation.CLAMP)
+            }
+        ]
+    }));
+
+    const heroAvatarStyle = useAnimatedStyle(() => ({
+        transform: [
+            {
+                translateY: interpolate(scrollY.value, [0, 110], [0, -99], Extrapolation.CLAMP)
+            },
+            {
+                translateX: interpolate(
+                    scrollY.value,
+                    [0, 110],
+                    [0, COLLAPSED_AVATAR_OFFSET_X],
+                    Extrapolation.CLAMP
+                )
+            },
+            {
+                scale: interpolate(scrollY.value, [0, 110], [1, 38 / 140], Extrapolation.CLAMP)
+            }
+        ]
+    }));
 
     const loadDetail = useCallback(async () => {
         if (!id) return;
@@ -151,36 +207,86 @@ export function LeadDetailScreen() {
         ]);
     };
 
+    const photoUri = resolvePhotoUri(record?.photoUrl || record?.photo_url);
+
     return (
         <SafeAreaView style={styles.detailSafeArea} edges={['top']}>
-            <ScrollView
+            <View style={styles.stickyTopBar}>
+                <Animated.View
+                    pointerEvents={isCollapsed ? 'none' : 'auto'}
+                    style={[styles.stickyBarLayer, expandedBarStyle]}
+                >
+                    <Pressable onPress={() => router.back()} style={styles.backBtn}>
+                        <ArrowLeft size={19} color={COLORS.textOnPrimary} />
+                        <Text style={styles.backBtnLightText}>Back</Text>
+                    </Pressable>
+                    <View style={styles.detailActions}>
+                        <PermissionGate permission="admissions.edit">
+                            <Pressable onPress={handleEdit} style={styles.headerCircleAction}>
+                                <Edit3 size={17} color={COLORS.textOnPrimary} />
+                            </Pressable>
+                        </PermissionGate>
+                        <PermissionGate permission="admissions.delete">
+                            <Pressable onPress={handleDelete} style={styles.dangerCircleAction}>
+                                <Trash2 size={17} color="#FCA5A5" />
+                            </Pressable>
+                        </PermissionGate>
+                    </View>
+                </Animated.View>
+
+                {Boolean(record) && (
+                    <Animated.View
+                        pointerEvents={isCollapsed ? 'auto' : 'none'}
+                        style={[styles.stickyBarLayer, collapsedBarStyle]}
+                    >
+                        <View style={styles.collapsedLeft}>
+                            <Text style={styles.collapsedName} numberOfLines={1}>
+                                {record.studentName}
+                            </Text>
+                        </View>
+
+                        <Pressable
+                            onPress={() => router.back()}
+                            style={styles.headerCircleAction}
+                            hitSlop={8}
+                        >
+                            <ArrowLeft size={18} color={COLORS.textOnPrimary} />
+                        </Pressable>
+                    </Animated.View>
+                )}
+            </View>
+
+            {!isLoading && Boolean(record) && (
+                <Animated.View
+                    pointerEvents="none"
+                    style={[
+                        styles.floatingAvatarWrap,
+                        { top: insets.top + 56 },
+                        heroAvatarStyle
+                    ]}
+                >
+                    {photoUri ? (
+                        <Image
+                            source={{ uri: photoUri }}
+                            style={styles.detailAvatarImg}
+                            resizeMode="cover"
+                        />
+                    ) : (
+                        <Text style={styles.detailAvatarText}>
+                            {getInitials(record.studentName)}
+                        </Text>
+                    )}
+                </Animated.View>
+            )}
+
+            <Animated.ScrollView
                 style={styles.detailScrollView}
                 contentContainerStyle={styles.detailScroll}
                 showsVerticalScrollIndicator={false}
+                onScroll={scrollHandler}
+                scrollEventThrottle={16}
             >
-                <View style={styles.detailTopBanner}>
-                    <View style={styles.detailTopBar}>
-                        <Pressable onPress={() => router.back()} style={styles.backBtn}>
-                            <ArrowLeft size={19} color={COLORS.textOnPrimary} />
-                            <Text style={styles.backBtnLightText}>Back</Text>
-                        </Pressable>
-                        <View style={styles.detailActions}>
-                            <PermissionGate permission="admissions.edit">
-                                <Pressable onPress={handleEdit} style={styles.headerCircleAction}>
-                                    <Edit3 size={17} color={COLORS.textOnPrimary} />
-                                </Pressable>
-                            </PermissionGate>
-                            <PermissionGate permission="admissions.delete">
-                                <Pressable
-                                    onPress={handleDelete}
-                                    style={styles.dangerCircleAction}
-                                >
-                                    <Trash2 size={17} color="#FCA5A5" />
-                                </Pressable>
-                            </PermissionGate>
-                        </View>
-                    </View>
-                </View>
+                <View style={styles.detailTopBanner} />
 
                 {isLoading ? (
                     <SoftCard>
@@ -198,23 +304,6 @@ export function LeadDetailScreen() {
                 ) : (
                     <>
                         <View style={styles.detailIdentityCard}>
-                            <View style={styles.detailAvatar}>
-                                {resolvePhotoUri(record.photoUrl || record.photo_url) ? (
-                                    <Image
-                                        source={{
-                                            uri: resolvePhotoUri(
-                                                record.photoUrl || record.photo_url
-                                            )
-                                        }}
-                                        style={styles.detailAvatarImg}
-                                        resizeMode="cover"
-                                    />
-                                ) : (
-                                    <Text style={styles.detailAvatarText}>
-                                        {getInitials(record.studentName)}
-                                    </Text>
-                                )}
-                            </View>
 
                             <Text style={styles.detailName}>{record.studentName}</Text>
                             {Boolean(record.studentNameUrdu) && (
@@ -478,7 +567,7 @@ export function LeadDetailScreen() {
                         )}
                     </>
                 )}
-            </ScrollView>
+            </Animated.ScrollView>
 
             <StudentFormModal
                 visible={editModalOpen}
