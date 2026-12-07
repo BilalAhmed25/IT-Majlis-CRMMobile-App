@@ -14,6 +14,7 @@ export default function TabsLayout() {
 
     return (
         <Tabs
+            backBehavior="history"
             screenListeners={{
                 tabPress: () => {
                 }
@@ -72,6 +73,30 @@ export default function TabsLayout() {
                     tabBarIcon: ({ color, size }) => (
                         <Bell size={size - 2} color={color} />
                     )
+                }}
+            />
+            <Tabs.Screen
+                name="announcements"
+                options={{
+                    tabBarButton: () => null,
+                    tabBarItemStyle: { display: 'none' },
+                    title: 'Announcements'
+                }}
+            />
+            <Tabs.Screen
+                name="sms-logs"
+                options={{
+                    tabBarButton: () => null,
+                    tabBarItemStyle: { display: 'none' },
+                    title: 'SMS Logs'
+                }}
+            />
+            <Tabs.Screen
+                name="sms-templates"
+                options={{
+                    tabBarButton: () => null,
+                    tabBarItemStyle: { display: 'none' },
+                    title: 'SMS Templates'
                 }}
             />
         </Tabs>
