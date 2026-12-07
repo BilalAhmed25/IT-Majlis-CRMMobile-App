@@ -122,7 +122,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Announce',
                 desc: 'Broadcast notices & SMS alerts',
                 icon: Megaphone,
-                route: null,
+                route: '/announcements',
                 palette: {
                     top: '#F59E0B',
                     bottom: '#D97706',
@@ -136,7 +136,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'SMS Logs',
                 desc: 'Queue & delivery dispatch history',
                 icon: MessageSquare,
-                route: null,
+                route: '/sms-logs',
                 palette: {
                     top: '#22C55E',
                     bottom: '#15803D',
@@ -150,7 +150,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Templates',
                 desc: 'Urdu SMS wording & placeholders',
                 icon: MessageSquareText,
-                route: null,
+                route: '/sms-templates',
                 palette: {
                     top: '#EC4899',
                     bottom: '#BE185D',

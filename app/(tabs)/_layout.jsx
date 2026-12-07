@@ -1,7 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
 import { LayoutDashboard, Users, Compass, Bell } from 'lucide-react-native';
 import { useAuth } from '../../src/context/AuthContext';
 import { FONTS } from '../../src/theme/theme.styles';
@@ -17,7 +16,6 @@ export default function TabsLayout() {
         <Tabs
             screenListeners={{
                 tabPress: () => {
-                    Haptics.selectionAsync().catch(() => {});
                 }
             }}
             screenOptions={{

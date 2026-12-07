@@ -10,7 +10,6 @@ import {
     RefreshControl
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
 import {
     ArrowLeft,
     Building2,
@@ -237,7 +236,6 @@ export function GazetteScreen() {
     }, [fetchRosterReport]);
 
     const handlePrevMonth = () => {
-        Haptics.selectionAsync().catch(() => {});
         if (monthIndex === 0) {
             setYear((y) => y - 1);
             setMonthIndex(11);
@@ -247,7 +245,6 @@ export function GazetteScreen() {
     };
 
     const handleNextMonth = () => {
-        Haptics.selectionAsync().catch(() => {});
         if (monthIndex === 11) {
             setYear((y) => y + 1);
             setMonthIndex(0);
@@ -344,7 +341,6 @@ export function GazetteScreen() {
                 <View style={styles.headerLeft}>
                     <Pressable
                         onPress={() => {
-                            Haptics.selectionAsync().catch(() => {});
                             router.back();
                         }}
                         style={styles.backBtn}
@@ -501,7 +497,6 @@ export function GazetteScreen() {
                                     <Pressable
                                         key={tab.id}
                                         onPress={() => {
-                                            Haptics.selectionAsync().catch(() => {});
                                             setStatusFilter(tab.id);
                                         }}
                                         style={[
@@ -556,7 +551,6 @@ export function GazetteScreen() {
                                         <Pressable
                                             key={item.id || `${item.regNo}_${idx}`}
                                             onPress={() => {
-                                                Haptics.selectionAsync().catch(() => {});
                                                 setSelectedStudent(item);
                                             }}
                                             style={[

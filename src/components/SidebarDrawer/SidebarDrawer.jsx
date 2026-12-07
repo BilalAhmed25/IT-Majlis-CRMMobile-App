@@ -1,15 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Image, ScrollView, Pressable, Modal, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { SlideInLeft } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withTiming,
+    Easing
+} from 'react-native-reanimated';
 import { LayoutDashboard, LogOut, ChevronRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL } from '../../api/apiClient';
 import { getVisibleModuleGroups } from '../../constants/crmModules';
 import { COLORS } from '../../theme/theme.styles';
-import { styles } from './sidebarDrawer.styles';
+import { styles, DRAWER_WIDTH } from './sidebarDrawer.styles';
 
 function getInitials(name) {
     if (!name) return 'CR';
@@ -36,6 +40,10 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
     const insets = useSafeAreaInsets();
     const { user, hasPermission, logout } = useAuth();
     const [avatarFailed, setAvatarFailed] = useState(false);
+    const [modalVisible, setModalVisible] = useState(visible);
+
+    const translateX = useSharedValue(visible ? 0 : -DRAWER_WIDTH);
+    const backdropOpacity = useSharedValue(visible ? 1 : 0);
 
     const visibleGroups = useMemo(() => getVisibleModuleGroups(hasPermission), [hasPermission]);
     const photoUri = resolvePhotoUri(user?.photoUrl || user?.photo_url);
@@ -44,10 +52,41 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
         setAvatarFailed(false);
     }, [photoUri]);
 
-    if (!visible) return null;
+    useEffect(() => {
+        if (visible) {
+            translateX.value = -DRAWER_WIDTH;
+            backdropOpacity.value = 0;
+            setModalVisible(true);
+        } else if (modalVisible) {
+            translateX.value = withTiming(-DRAWER_WIDTH, {
+                duration: 240,
+                easing: Easing.in(Easing.cubic)
+            });
+            backdropOpacity.value = withTiming(0, { duration: 220 });
+            const timer = setTimeout(() => setModalVisible(false), 250);
+            return () => clearTimeout(timer);
+        }
+    }, [visible, modalVisible, translateX, backdropOpacity]);
+
+    const handleModalShow = () => {
+        translateX.value = withTiming(0, {
+            duration: 280,
+            easing: Easing.out(Easing.cubic)
+        });
+        backdropOpacity.value = withTiming(1, { duration: 240 });
+    };
+
+    const drawerAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ translateX: translateX.value }]
+    }));
+
+    const backdropAnimatedStyle = useAnimatedStyle(() => ({
+        opacity: backdropOpacity.value
+    }));
+
+    if (!modalVisible) return null;
 
     const handleNavigate = (route, title) => {
-        Haptics.selectionAsync().catch(() => {});
         onClose?.();
         if (route) {
             router.push(route);
@@ -60,7 +99,6 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
     };
 
     const handleLogout = async () => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         onClose?.();
         await logout();
         router.replace('/login');
@@ -68,15 +106,20 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
 
     return (
         <Modal
-            visible={visible}
+            visible={modalVisible}
             transparent
-            animationType="fade"
+            animationType="none"
             presentationStyle="overFullScreen"
             statusBarTranslucent
+            onShow={handleModalShow}
             onRequestClose={onClose}
         >
             <View style={styles.overlayRoot}>
-                <Animated.View entering={SlideInLeft.duration(200)} style={styles.drawer}>
+                <Animated.View
+                    style={[styles.backdrop, backdropAnimatedStyle]}
+                    pointerEvents="none"
+                />
+                <Animated.View style={[styles.drawer, drawerAnimatedStyle]}>
                     <View style={[styles.drawerHeader, { paddingTop: insets.top > 0 ? insets.top : 12 }]}>
                         <Pressable
                             onPress={() => handleNavigate('/profile', 'Profile')}

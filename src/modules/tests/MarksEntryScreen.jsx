@@ -16,7 +16,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as Haptics from 'expo-haptics';
 import {
     ArrowLeft,
     Building2,
@@ -253,7 +252,6 @@ export function MarksEntryScreen() {
                 return;
             }
 
-            Haptics.selectionAsync().catch(() => { });
             setIsLookingUp(true);
             setLookupError(null);
             setSaveSuccess(null);
@@ -327,7 +325,6 @@ export function MarksEntryScreen() {
     );
 
     const handleAddQuestion = () => {
-        Haptics.selectionAsync().catch(() => { });
         setQuestions((prev) => {
             const idx = prev.length;
             return [
@@ -345,7 +342,6 @@ export function MarksEntryScreen() {
 
     const handleRemoveQuestion = (index) => {
         if (questions.length <= 1) return;
-        Haptics.selectionAsync().catch(() => { });
         setQuestions((prev) => prev.filter((_, idx) => idx !== index));
     };
 
@@ -408,7 +404,6 @@ export function MarksEntryScreen() {
             return;
         }
 
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => { });
         setIsSaving(true);
         setLookupError(null);
         setSaveSuccess(null);
@@ -437,7 +432,6 @@ export function MarksEntryScreen() {
 
             const res = await apiClient.post('/api/tests/monthly/grade-student', payload);
             if (res?.success) {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
                 const name = searchedStudent.studentName || searchedStudent.regNo;
                 setSaveSuccess(
                     `Marks saved for ${name} (${searchedStudent.regNo}) — ${computedMarks.obtainedMarks}/${computedMarks.totalMarks}.`
@@ -475,7 +469,6 @@ export function MarksEntryScreen() {
     };
 
     const handleOpenQrScanner = async () => {
-        Haptics.selectionAsync().catch(() => { });
         if (!cameraPermission?.granted) {
             const res = await requestCameraPermission();
             if (!res?.granted) {
@@ -497,7 +490,6 @@ export function MarksEntryScreen() {
         setScanLocked(true);
         setScannerOpen(false);
         setRegNoInput(scanned);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
         handleLookupStudent(scanned);
     };
 
@@ -509,7 +501,6 @@ export function MarksEntryScreen() {
                 <View style={styles.headerLeft}>
                     <Pressable
                         onPress={() => {
-                            Haptics.selectionAsync().catch(() => { });
                             router.back();
                         }}
                         style={styles.backBtn}

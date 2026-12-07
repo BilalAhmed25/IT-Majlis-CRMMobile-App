@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import * as Haptics from 'expo-haptics';
 import {
     ArrowLeft,
     User,
@@ -44,7 +43,6 @@ export function ForgotPasswordScreen() {
 
     const handleRequestCode = async () => {
         if (!identifier.trim()) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('Please enter your Bio ID or registered Email.');
             return;
         }
@@ -54,11 +52,9 @@ export function ForgotPasswordScreen() {
             const res = await apiClient.post('/api/auth/forgot-password', {
                 identifier: identifier.trim()
             });
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
             setInfoMessage(res?.message || 'A 6-digit reset code has been sent to your email.');
             setStep(2);
         } catch (err) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
             setErrorMessage(err?.message || 'Failed to send reset code.');
         } finally {
             setIsSubmitting(false);
@@ -67,17 +63,14 @@ export function ForgotPasswordScreen() {
 
     const handleResetPassword = async () => {
         if (!otp.trim() || !newPassword) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('Please enter the 6-digit code and new password.');
             return;
         }
         if (newPassword.length < 6) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('New password must be at least 6 characters.');
             return;
         }
         if (newPassword !== confirmPassword) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('Passwords do not match.');
             return;
         }
@@ -90,10 +83,8 @@ export function ForgotPasswordScreen() {
                 newPassword,
                 confirmPassword
             });
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
             router.replace('/login');
         } catch (err) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
             setErrorMessage(err?.message || 'Failed to reset password.');
         } finally {
             setIsSubmitting(false);

@@ -13,7 +13,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import {
     X,
@@ -416,7 +415,6 @@ export function StudentFormModal({ visible, student = null, onClose, onSuccess }
                 setPhotoPayload(asset.uri);
                 setPhotoPreviewUri(asset.uri);
             }
-            Haptics.selectionAsync().catch(() => {});
         } catch (err) {
             Alert.alert('Photo Error', err?.message || 'Could not select image.');
         }
@@ -471,9 +469,6 @@ export function StudentFormModal({ visible, student = null, onClose, onSuccess }
                     changeReason: changeReason.trim() || null
                 });
                 if (res?.success && res?.student) {
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-                        () => {}
-                    );
                     onSuccess?.(res.student);
                     onClose?.();
                 } else {
@@ -506,9 +501,6 @@ export function StudentFormModal({ visible, student = null, onClose, onSuccess }
                     instituteId
                 });
                 if (res?.success && res?.student) {
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-                        () => {}
-                    );
                     onSuccess?.(res.student);
                     onClose?.();
                 } else {
@@ -516,7 +508,6 @@ export function StudentFormModal({ visible, student = null, onClose, onSuccess }
                 }
             }
         } catch (err) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
             setErrorMsg(err?.message || 'Unable to save student record.');
         } finally {
             setSaving(false);
@@ -602,7 +593,6 @@ export function StudentFormModal({ visible, student = null, onClose, onSuccess }
 
                             <Pressable
                                 onPress={() => {
-                                    Haptics.selectionAsync().catch(() => {});
                                     setShowDobPicker(true);
                                 }}
                                 style={styles.dateTrigger}

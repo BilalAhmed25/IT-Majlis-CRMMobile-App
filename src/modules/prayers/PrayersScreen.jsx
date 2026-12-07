@@ -1,12 +1,17 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator, Platform, StyleSheet } from 'react-native';
+import {
+    View,
+    Text,
+    ScrollView,
+    Pressable,
+    ActivityIndicator,
+    Platform,
+    ImageBackground
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
-import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
 import {
     Bell,
     BellOff,
@@ -20,6 +25,11 @@ import {
     RefreshCw
 } from 'lucide-react-native';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
+import prayerFajrBg from '../../../assets/prayer-fajr.jpg';
+import prayerDhuhrBg from '../../../assets/prayer-dhuhr.jpg';
+import prayerAsrBg from '../../../assets/prayer-asr.jpg';
+import prayerMaghribBg from '../../../assets/prayer-maghrib.jpg';
+import prayerIshaBg from '../../../assets/prayer-isha.jpg';
 import { COLORS } from '../../theme/theme.styles';
 import { styles } from './prayers.styles';
 
@@ -46,13 +56,20 @@ const CITIES = [
 ];
 
 const PRAYER_THEMES = {
-    fajr: { bg: '#101D3D', bgLight: '#284582', accent: '#93C5FD', mode: 'moon' },
-    sunrise: { bg: '#7C2D12', bgLight: '#C2591B', accent: '#FDE68A', mode: 'sunrise' },
-    dhuhr: { bg: '#053822', bgLight: '#136B44', accent: '#86EFAC', mode: 'sun' },
-    asr: { bg: '#6B2F10', bgLight: '#B45309', accent: '#FDBA74', mode: 'sun' },
-    maghrib: { bg: '#431636', bgLight: '#833062', accent: '#FDBA74', mode: 'sunset' },
-    isha: { bg: '#0B1224', bgLight: '#1E2F57', accent: '#C4B5FD', mode: 'moon' }
+    fajr: { bg: '#0B1838', accent: '#93C5FD', bgImage: prayerFajrBg },
+    sunrise: { bg: '#6B4208', accent: '#FEF08A', bgImage: prayerDhuhrBg },
+    dhuhr: { bg: '#6B4208', accent: '#FEF08A', bgImage: prayerDhuhrBg },
+    asr: { bg: '#5E270B', accent: '#FED7AA', bgImage: prayerAsrBg },
+    maghrib: { bg: '#36112C', accent: '#FDBA74', bgImage: prayerMaghribBg },
+    isha: { bg: '#090D1F', accent: '#C4B5FD', bgImage: prayerIshaBg }
 };
+
+function formatCountdown(mins) {
+    const clamped = Math.max(1, Math.round(mins));
+    const h = Math.floor(clamped / 60);
+    const m = clamped % 60;
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
 
 function dtr(d) {
     return (d * Math.PI) / 180;
@@ -120,49 +137,9 @@ function formatHour(h) {
     return `${String(hrs12).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${suffix}`;
 }
 
-function CardBackgroundArt({ mode, accent }) {
-    if (mode === 'moon') {
-        return (
-            <Svg width={130} height={110} viewBox="0 0 130 110">
-                <Path
-                    d="M58 18 C36 22, 22 44, 28 66 C34 88, 56 100, 78 94 C60 90, 48 76, 46 58 C44 40, 50 26, 58 18 Z"
-                    fill={accent}
-                />
-                <Circle cx={88} cy={34} r={3} fill={accent} />
-                <Circle cx={104} cy={56} r={2.2} fill={accent} />
-                <Circle cx={74} cy={52} r={1.8} fill={accent} />
-            </Svg>
-        );
-    }
-    if (mode === 'sunset' || mode === 'sunrise') {
-        return (
-            <Svg width={140} height={110} viewBox="0 0 140 110">
-                <Circle cx={62} cy={78} r={28} fill={accent} />
-                <Line x1={16} y1={84} x2={116} y2={84} stroke={accent} strokeWidth={4} strokeLinecap="round" />
-                <Line x1={26} y1={96} x2={98} y2={96} stroke={accent} strokeWidth={3} strokeLinecap="round" />
-                <Line x1={62} y1={32} x2={62} y2={42} stroke={accent} strokeWidth={3} strokeLinecap="round" />
-                <Line x1={28} y1={48} x2={36} y2={54} stroke={accent} strokeWidth={3} strokeLinecap="round" />
-                <Line x1={96} y1={48} x2={88} y2={54} stroke={accent} strokeWidth={3} strokeLinecap="round" />
-            </Svg>
-        );
-    }
-    return (
-        <Svg width={130} height={115} viewBox="0 0 130 115">
-            <Circle cx={52} cy={66} r={24} fill={accent} />
-            <Line x1={52} y1={24} x2={52} y2={34} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
-            <Line x1={52} y1={98} x2={52} y2={108} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
-            <Line x1={12} y1={66} x2={22} y2={66} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
-            <Line x1={82} y1={66} x2={92} y2={66} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
-            <Line x1={24} y1={38} x2={31} y2={45} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
-            <Line x1={73} y1={87} x2={80} y2={94} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
-            <Line x1={80} y1={38} x2={73} y2={45} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
-            <Line x1={31} y1={87} x2={24} y2={94} stroke={accent} strokeWidth={3.5} strokeLinecap="round" />
-        </Svg>
-    );
-}
-
 export function PrayersScreen() {
     const [cityKey, setCityKey] = useState('lahore');
+    const [nowTick, setNowTick] = useState(() => Date.now());
     const [gpsCoords, setGpsCoords] = useState(null);
     const [gpsLabel, setGpsLabel] = useState('');
     const [isLocating, setIsLocating] = useState(false);
@@ -184,11 +161,16 @@ export function PrayersScreen() {
     const activeCoords = gpsCoords || { lat: city.lat, lng: city.lng };
 
     useEffect(() => {
+        const timer = setInterval(() => setNowTick(Date.now()), 15000);
+        return () => clearInterval(timer);
+    }, []);
+
+    useEffect(() => {
         AsyncStorage.getItem(ALERTS_STORAGE_KEY)
             .then((raw) => {
                 if (raw) setAlerts(JSON.parse(raw));
             })
-            .catch(() => {});
+            .catch(() => { });
     }, []);
 
     const ensureNotificationPermission = useCallback(async () => {
@@ -238,7 +220,7 @@ export function PrayersScreen() {
                     const p = places[0];
                     setGpsLabel([p.city || p.subregion, p.country].filter(Boolean).join(', '));
                 }
-            } catch (_) {}
+            } catch (_) { }
         } catch (_) {
             // Keep fallback
         } finally {
@@ -271,7 +253,7 @@ export function PrayersScreen() {
                         return;
                     }
                 }
-            } catch (_) {}
+            } catch (_) { }
 
             try {
                 const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${activeCoords.lat}&longitude=${activeCoords.lng}&method=1&school=1`;
@@ -300,7 +282,7 @@ export function PrayersScreen() {
                     );
                     return;
                 }
-            } catch (_) {}
+            } catch (_) { }
 
             if (mounted) {
                 const tz = -now.getTimezoneOffset() / 60;
@@ -315,8 +297,8 @@ export function PrayersScreen() {
         };
     }, [activeCoords.lat, activeCoords.lng]);
 
-    const now = new Date();
-    const nowHours = now.getHours() + now.getMinutes() / 60;
+    const now = useMemo(() => new Date(nowTick), [nowTick]);
+    const nowHours = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
 
     const prayers = useMemo(() => {
         const tz = -now.getTimezoneOffset() / 60;
@@ -401,25 +383,74 @@ export function PrayersScreen() {
     }, [notifGranted, prayers, alerts]);
 
     const toggleAlert = (id) => {
-        Haptics.selectionAsync().catch(() => {});
         setAlerts((prev) => {
             const next = { ...prev, [id]: !prev[id] };
-            AsyncStorage.setItem(ALERTS_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+            AsyncStorage.setItem(ALERTS_STORAGE_KEY, JSON.stringify(next)).catch(() => { });
             return next;
         });
     };
 
-    const nextPrayer = useMemo(() => {
-        const upcoming = prayers.find((p) => p.hours > nowHours);
-        return upcoming || prayers[0];
-    }, [prayers, nowHours]);
+    const heroState = useMemo(() => {
+        const fard = prayers.filter((p) => p.id !== 'sunrise');
+        const sunrise = prayers.find((p) => p.id === 'sunrise');
+        const fajr = fard[0];
+        const dhuhr = fard[1];
+        const asr = fard[2];
+        const maghrib = fard[3];
+        const isha = fard[4];
 
-    const diffMins = Math.max(
-        1,
-        Math.round(((nextPrayer.hours - nowHours + 24) % 24) * 60)
-    );
-    const diffH = Math.floor(diffMins / 60);
-    const diffM = diffMins % 60;
+        // Determine current active window and next obligatory prayer
+        if (sunrise && nowHours >= sunrise.hours && nowHours < dhuhr.hours) {
+            // Between Sunrise and Dhuhr: Fajr has ended, show Upcoming Dhuhr
+            const minsToDhuhr = (dhuhr.hours - nowHours) * 60;
+            return {
+                prayer: dhuhr,
+                label: 'Upcoming Prayer',
+                countdownText: `In ${formatCountdown(minsToDhuhr)}`
+            };
+        }
+
+        if (nowHours >= fajr.hours && sunrise && nowHours < sunrise.hours) {
+            const minsToSunrise = (sunrise.hours - nowHours) * 60;
+            return {
+                prayer: fajr,
+                label: 'Current Prayer',
+                countdownText: `Ends in ${formatCountdown(minsToSunrise)}`
+            };
+        }
+
+        // Find current & next among Dhuhr -> Asr -> Maghrib -> Isha -> Fajr
+        let current = isha;
+        let next = fajr;
+        if (nowHours >= dhuhr.hours && nowHours < asr.hours) {
+            current = dhuhr;
+            next = asr;
+        } else if (nowHours >= asr.hours && nowHours < maghrib.hours) {
+            current = asr;
+            next = maghrib;
+        } else if (nowHours >= maghrib.hours && nowHours < isha.hours) {
+            current = maghrib;
+            next = isha;
+        } else {
+            current = isha;
+            next = fajr;
+        }
+
+        const minsToNext = ((next.hours - nowHours + 24) % 24) * 60;
+        if (minsToNext <= 20) {
+            return {
+                prayer: next,
+                label: 'Upcoming Prayer',
+                countdownText: `In ${formatCountdown(minsToNext)}`
+            };
+        }
+
+        return {
+            prayer: current,
+            label: 'Current Prayer',
+            countdownText: `${next.name} in ${formatCountdown(minsToNext)}`
+        };
+    }, [prayers, nowHours]);
 
     const todayLabel = now.toLocaleDateString('en-GB', {
         weekday: 'short',
@@ -428,7 +459,7 @@ export function PrayersScreen() {
         year: 'numeric'
     });
 
-    const activeTheme = PRAYER_THEMES[nextPrayer.id] || PRAYER_THEMES.dhuhr;
+    const activeTheme = PRAYER_THEMES[heroState.prayer.id] || PRAYER_THEMES.dhuhr;
     const enabledCount = Object.values(alerts).filter(Boolean).length;
 
     const sunriseObj = prayers.find((p) => p.id === 'sunrise');
@@ -447,7 +478,6 @@ export function PrayersScreen() {
                     </View>
                     <Pressable
                         onPress={() => {
-                            Haptics.selectionAsync().catch(() => {});
                             fetchGps();
                         }}
                         disabled={isLocating}
@@ -479,35 +509,33 @@ export function PrayersScreen() {
                     </View>
                 )}
 
-                <View style={styles.nextCard}>
-                    <LinearGradient
-                        colors={[activeTheme.bg, activeTheme.bgLight]}
-                        start={{ x: 0, y: 0.5 }}
-                        end={{ x: 1, y: 0.5 }}
-                        style={StyleSheet.absoluteFill}
-                        pointerEvents="none"
-                    />
-
-                    <View style={styles.nextArtBottomRight} pointerEvents="none">
-                        <CardBackgroundArt mode={activeTheme.mode} accent={activeTheme.accent} />
-                    </View>
-
+                <ImageBackground
+                    source={activeTheme.bgImage}
+                    style={[styles.nextCard, { backgroundColor: activeTheme.bg }]}
+                    imageStyle={styles.nextBgImage}
+                    resizeMode="cover"
+                >
                     <View style={styles.nextTopRow}>
-                        <Text style={styles.nextLabel}>Upcoming Prayer</Text>
                         <Text style={styles.nextDateText} numberOfLines={1}>
                             {hijriLabel ? `${todayLabel} • ${hijriLabel}` : todayLabel}
                         </Text>
                     </View>
 
                     <View style={styles.nextInfoCol}>
-                        <Text style={styles.nextName}>{nextPrayer.name}</Text>
-                        <Text style={styles.nextTimeText}>{formatHour(nextPrayer.hours)}</Text>
-                        <Text style={[styles.nextCountdown, { color: activeTheme.accent }]}>
-                            In {diffH > 0 ? `${diffH}h ` : ''}
-                            {diffM}m
+                        <Text style={styles.nextName}>{heroState.prayer.name}</Text>
+                        <Text style={styles.nextTimeText}>
+                            {formatHour(heroState.prayer.hours)}
                         </Text>
+                        <View style={styles.nextCountdownRow}>
+                            <Clock size={13} color={activeTheme.accent} />
+                            <Text style={[styles.nextCountdown, { color: activeTheme.accent }]}>
+                                {heroState.countdownText}
+                            </Text>
+                        </View>
                     </View>
-                </View>
+
+                    <Text style={styles.nextLabel}>{heroState.label}</Text>
+                </ImageBackground>
 
                 <Pressable
                     onPress={ensureNotificationPermission}
@@ -527,7 +555,7 @@ export function PrayersScreen() {
                 <View style={styles.listCard}>
                     {prayers.map((p, idx) => {
                         const IconComponent = p.icon;
-                        const isNext = p.id === nextPrayer.id;
+                        const isNext = p.id === heroState.prayer.id;
                         const isAlertOn = Boolean(alerts[p.id]);
                         return (
                             <View

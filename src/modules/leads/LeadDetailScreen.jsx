@@ -9,7 +9,6 @@ import Animated, {
     Extrapolation,
     runOnJS
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
 import {
     ArrowLeft,
     Edit3,
@@ -171,25 +170,21 @@ export function LeadDetailScreen() {
 
     const handleCall = () => {
         if (!record?.parentPhone) return;
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
         Linking.openURL(`tel:${record.parentPhone}`).catch(() => { });
     };
 
     const handleMessage = () => {
         if (!record?.parentPhone) return;
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
         const clean = String(record.parentPhone).replace(/\D/g, '').slice(-10);
         Linking.openURL(`https://wa.me/92${clean}`).catch(() => { });
     };
 
     const handleEdit = () => {
         if (!record) return;
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
         setEditModalOpen(true);
     };
 
     const handleDelete = () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => { });
         Alert.alert('Delete Record', 'Are you sure you want to remove this record?', [
             { text: 'Cancel', style: 'cancel' },
             {
@@ -344,7 +339,6 @@ export function LeadDetailScreen() {
                         <View style={styles.segmentRow}>
                             <Pressable
                                 onPress={() => {
-                                    Haptics.selectionAsync().catch(() => { });
                                     setActiveTab('details');
                                 }}
                                 style={[
@@ -372,7 +366,6 @@ export function LeadDetailScreen() {
 
                             <Pressable
                                 onPress={() => {
-                                    Haptics.selectionAsync().catch(() => { });
                                     setActiveTab('history');
                                 }}
                                 style={[

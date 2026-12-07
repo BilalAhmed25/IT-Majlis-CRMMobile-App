@@ -36,12 +36,12 @@ Mirrors the Web CRM (`Web/Frontend` & `Web/Backend`) with full RBAC parity (`Aut
 ---
 
 ## 3. Communication & SMS (`communication`)
-- [ ] **Announcements** (`permission: "announcements"`)
-  - [ ] View announcement history and broadcast new campus announcements / SMS notifications (`/api/announcements`)
-- [ ] **SMS Logs** (`permission: "sms-logs"`)
-  - [ ] View SMS queue & delivery history (Pending, Sent, Failed, Voided) with status filters (`/api/sms`)
-- [ ] **SMS Templates** (`permission: "templates"`)
-  - [ ] View & edit Urdu SMS templates and dynamic placeholders (`/api/sms/templates`)
+- [x] **Announcements** (`permission: "announcements"`)
+  - [x] View announcement history and broadcast new campus announcements / SMS notifications (`/api/announcements`)
+- [x] **SMS Logs** (`permission: "sms-logs"`)
+  - [x] View SMS queue & delivery history (Pending, Sent, Failed, Voided) with status filters (`/api/sms`)
+- [x] **SMS Templates** (`permission: "templates"`)
+  - [x] View & edit Urdu SMS templates and dynamic placeholders (`/api/sms/templates`)
 
 ---
 

@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
 import {
     GraduationCap,
     Edit3,
@@ -163,7 +162,6 @@ export function ModulesHubScreen() {
     }, [hasPermission]);
 
     const handleModulePress = (item) => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         if (item.route) {
             router.push(item.route);
         } else {
@@ -186,7 +184,6 @@ export function ModulesHubScreen() {
                     </View>
                     <Pressable
                         onPress={() => {
-                            Haptics.selectionAsync().catch(() => {});
                             router.push('/profile');
                         }}
                         style={styles.profileShortcut}

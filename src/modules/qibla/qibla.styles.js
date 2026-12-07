@@ -167,6 +167,14 @@ export const styles = StyleSheet.create({
     instructionTextAligned: {
         color: COLORS.primary
     },
+    fadedLocationText: {
+        fontFamily: FONTS.medium,
+        fontSize: 12,
+        color: 'rgba(16, 24, 40, 0.45)',
+        textAlign: 'center',
+        marginTop: SPACING.sm,
+        ...TYPOGRAPHY.tabular
+    },
     statsRow: {
         flexDirection: 'row',
         gap: SPACING.md

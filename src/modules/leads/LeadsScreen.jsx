@@ -15,7 +15,6 @@ import Animated, {
     withTiming,
     Easing
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
 import {
     Search,
     X,
@@ -188,12 +187,10 @@ export function LeadsScreen() {
     }, [records, searchQuery, activeFilter]);
 
     const handleCreatePress = () => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         setCreateModalOpen(true);
     };
 
     const handleExportPress = () => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         Alert.alert(
             'Export Ready',
             `${filteredRecords.length} record(s) ready for export.`
@@ -214,7 +211,6 @@ export function LeadsScreen() {
                     setFailedPhotos((prev) => ({ ...prev, [key]: true }))
                 }
                 onPress={() => {
-                    Haptics.selectionAsync().catch(() => {});
                     router.push(`/leads/${item.id}`);
                 }}
             />

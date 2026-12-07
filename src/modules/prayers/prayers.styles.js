@@ -51,70 +51,74 @@ export const styles = StyleSheet.create({
     },
     nextCard: {
         borderRadius: 22,
-        paddingHorizontal: SPACING.lg,
-        paddingVertical: SPACING.xl,
+        paddingHorizontal: SPACING.xl,
+        paddingVertical: SPACING.lg,
         marginBottom: SPACING.md,
         overflow: 'hidden',
         position: 'relative',
-        minHeight: 168,
-        justifyContent: 'space-between'
+        height: 176,
+        justifyContent: 'space-between',
+        backgroundColor: '#0B1838'
     },
-    nextArtBottomRight: {
-        position: 'absolute',
-        right: -10,
-        bottom: -20,
-        opacity: 0.28
+    nextBgImage: {
+        borderRadius: 22
     },
     nextTopRow: {
         zIndex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: SPACING.sm
+        justifyContent: 'flex-end'
     },
     nextDateText: {
         fontFamily: FONTS.medium,
-        fontSize: 11,
-        lineHeight: 14,
-        color: 'rgba(255, 255, 255, 0.85)',
+        fontSize: 11.5,
+        lineHeight: 15,
+        color: 'rgba(255, 255, 255, 0.9)',
         includeFontPadding: false,
         ...TYPOGRAPHY.tabular
     },
     nextInfoCol: {
         zIndex: 1,
-        alignItems: 'flex-start'
-    },
-    nextLabel: {
-        fontFamily: FONTS.medium,
-        fontSize: 11,
-        lineHeight: 14,
-        color: 'rgba(255, 255, 255, 0.78)',
-        includeFontPadding: false
+        alignItems: 'flex-start',
+        marginTop: SPACING.xs
     },
     nextName: {
         fontFamily: FONTS.bold,
-        fontSize: 20,
-        lineHeight: 23,
+        fontSize: 28,
+        lineHeight: 32,
         color: COLORS.textOnPrimary,
-        marginTop: 1,
         includeFontPadding: false
     },
     nextTimeText: {
         fontFamily: FONTS.bold,
-        fontSize: 17,
-        lineHeight: 20,
+        fontSize: 21,
+        lineHeight: 25,
         color: COLORS.textOnPrimary,
         marginTop: 2,
         includeFontPadding: false,
         ...TYPOGRAPHY.tabular
     },
+    nextCountdownRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 5,
+        marginTop: 4
+    },
     nextCountdown: {
         fontFamily: FONTS.semiBold,
-        fontSize: 12,
-        lineHeight: 15,
-        marginTop: 0,
+        fontSize: 13,
+        lineHeight: 16,
         includeFontPadding: false,
         ...TYPOGRAPHY.tabular
+    },
+    nextLabel: {
+        zIndex: 1,
+        fontFamily: FONTS.medium,
+        fontSize: 12,
+        lineHeight: 15,
+        color: 'rgba(255, 255, 255, 0.85)',
+        marginTop: SPACING.sm,
+        includeFontPadding: false
     },
     alertStatusBar: {
         flexDirection: 'row',

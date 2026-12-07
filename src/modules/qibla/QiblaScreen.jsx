@@ -18,7 +18,6 @@ import Animated, {
     Easing
 } from 'react-native-reanimated';
 import * as Location from 'expo-location';
-import * as Haptics from 'expo-haptics';
 import { MapPin, Navigation, RefreshCw } from 'lucide-react-native';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
 import kaabaIcon from '../../../assets/kaaba-icon.png';
@@ -209,7 +208,6 @@ export function QiblaScreen() {
                 alignedRef.current = nowAligned;
                 setIsAligned(nowAligned);
                 if (nowAligned) {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => { });
                 }
             }
         }
@@ -289,7 +287,6 @@ export function QiblaScreen() {
                         </View>
                         <Pressable
                             onPress={() => {
-                                Haptics.selectionAsync().catch(() => { });
                                 fetchGpsLocation();
                             }}
                             disabled={isLocating}
@@ -306,18 +303,6 @@ export function QiblaScreen() {
                                 {gpsCoords ? 'Refresh' : 'Use GPS'}
                             </Text>
                         </Pressable>
-                    </View>
-
-                    <View style={styles.locationStrip}>
-                        <View style={styles.locationLeft}>
-                            <MapPin size={15} color="#9A5B1A" />
-                            <Text style={styles.locationText} numberOfLines={1}>
-                                {gpsCoords ? gpsLabel || 'GPS Active' : `City: ${city.label}`}
-                            </Text>
-                        </View>
-                        <Text style={styles.coordsText}>
-                            {activeCoords.lat.toFixed(3)}°, {activeCoords.lng.toFixed(3)}°
-                        </Text>
                     </View>
 
                     {!gpsCoords && (
@@ -472,6 +457,11 @@ export function QiblaScreen() {
                             {rotateInstruction}
                         </Text>
                     </View>
+
+                    <Text style={styles.fadedLocationText} numberOfLines={1}>
+                        {gpsCoords ? gpsLabel || 'GPS Active' : city.label} •{' '}
+                        {activeCoords.lat.toFixed(3)}°, {activeCoords.lng.toFixed(3)}°
+                    </Text>
                 </View>
 
                 <View style={styles.statsRow}>

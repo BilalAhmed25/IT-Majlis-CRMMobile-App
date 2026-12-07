@@ -10,7 +10,6 @@ import {
     Platform
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
 import {
     ChevronLeft,
     ChevronRight,
@@ -105,7 +104,6 @@ export function ProfileScreen() {
     }, []);
 
     const openEditMode = () => {
-        Haptics.selectionAsync().catch(() => {});
         setProfileMsg(null);
         setName(user?.name || '');
         setNameUrdu(user?.nameUrdu || user?.name_urdu || '');
@@ -115,7 +113,6 @@ export function ProfileScreen() {
     };
 
     const openPasswordMode = () => {
-        Haptics.selectionAsync().catch(() => {});
         setPasswordMsg(null);
         setCurrentPassword('');
         setNewPassword('');
@@ -133,7 +130,6 @@ export function ProfileScreen() {
 
     const handleSaveProfile = async () => {
         if (!name.trim()) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setProfileMsg({ type: 'error', text: 'Full Name is required.' });
             return;
         }
@@ -148,13 +144,11 @@ export function ProfileScreen() {
             });
             if (res?.success && res?.user) {
                 await updateSession(res.user, res.token || null);
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                 setProfileMsg({ type: 'success', text: 'Profile updated successfully.' });
             } else {
                 setProfileMsg({ type: 'error', text: res?.error || 'Failed to update profile.' });
             }
         } catch (err) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
             setProfileMsg({ type: 'error', text: err?.message || 'Failed to update profile.' });
         } finally {
             setSavingProfile(false);
@@ -163,17 +157,14 @@ export function ProfileScreen() {
 
     const handleChangePassword = async () => {
         if (!currentPassword || !newPassword) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setPasswordMsg({ type: 'error', text: 'Current and new password are required.' });
             return;
         }
         if (newPassword.length < 6) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setPasswordMsg({ type: 'error', text: 'New password must be at least 6 characters.' });
             return;
         }
         if (newPassword !== confirmPassword) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setPasswordMsg({ type: 'error', text: 'New password and confirmation do not match.' });
             return;
         }
@@ -186,7 +177,6 @@ export function ProfileScreen() {
                 confirmPassword
             });
             if (res?.success) {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                 setCurrentPassword('');
                 setNewPassword('');
                 setConfirmPassword('');
@@ -195,7 +185,6 @@ export function ProfileScreen() {
                 setPasswordMsg({ type: 'error', text: res?.error || 'Failed to change password.' });
             }
         } catch (err) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
             setPasswordMsg({ type: 'error', text: err?.message || 'Failed to change password.' });
         } finally {
             setSavingPassword(false);
@@ -203,7 +192,6 @@ export function ProfileScreen() {
     };
 
     const handleLogout = async () => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         await logout();
         router.replace('/login');
     };

@@ -8,7 +8,6 @@ import Animated, {
     interpolate,
     interpolateColor
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
 import { ChevronDown, Check, X } from 'lucide-react-native';
 import { COLORS, MOTION } from '../../theme/theme.styles';
 import { styles } from './floatingSelect.styles';
@@ -54,12 +53,10 @@ export function FloatingSelect({
     });
 
     const handleOpen = () => {
-        Haptics.selectionAsync().catch(() => {});
         setIsOpen(true);
     };
 
     const handleSelect = (optValue) => {
-        Haptics.selectionAsync().catch(() => {});
         onChange?.(optValue);
         setIsOpen(false);
     };

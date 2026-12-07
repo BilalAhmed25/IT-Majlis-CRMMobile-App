@@ -10,7 +10,6 @@ import {
     Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
 import {
     Building2,
     Menu,
@@ -96,6 +95,7 @@ export function DashboardScreen() {
     const [showSearch, setShowSearch] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [institutes, setInstitutes] = useState([]);
+    const [institutesLoaded, setInstitutesLoaded] = useState(false);
     const [dailySummary, setDailySummary] = useState(null);
     const [studentStats, setStudentStats] = useState(null);
     const [myAttendanceSummary, setMyAttendanceSummary] = useState(null);
@@ -198,6 +198,7 @@ export function DashboardScreen() {
                 if (instRes?.success && Array.isArray(instRes.institutes)) {
                     setInstitutes(instRes.institutes);
                 }
+                setInstitutesLoaded(true);
 
                 if (dailyRes?.success && dailyRes?.report) {
                     setDailySummary(dailyRes.report.summary || null);
@@ -253,12 +254,10 @@ export function DashboardScreen() {
     }, [loadDashboard]);
 
     const handleSelectCampus = async (instId) => {
-        Haptics.selectionAsync().catch(() => {});
         await selectInstitute(instId);
     };
 
     const handleModulePress = (mod) => {
-        Haptics.selectionAsync().catch(() => {});
         if (mod?.route) {
             router.push(mod.route);
             return;
@@ -308,7 +307,6 @@ export function DashboardScreen() {
                 <View style={styles.headerRow}>
                     <Pressable
                         onPress={() => {
-                            Haptics.selectionAsync().catch(() => {});
                             router.push('/profile');
                         }}
                         style={styles.headerLeft}
@@ -340,7 +338,6 @@ export function DashboardScreen() {
                     <View style={styles.headerActions}>
                         <Pressable
                             onPress={() => {
-                                Haptics.selectionAsync().catch(() => {});
                                 setShowSearch((prev) => {
                                     if (prev) setSearchQuery('');
                                     return !prev;
@@ -354,7 +351,6 @@ export function DashboardScreen() {
 
                         <Pressable
                             onPress={() => {
-                                Haptics.selectionAsync().catch(() => {});
                                 setDrawerOpen(true);
                             }}
                             style={styles.iconActionBtn}
@@ -385,20 +381,26 @@ export function DashboardScreen() {
                     </View>
                 )}
 
-                {institutes.length > 1 && (
+                {!institutesLoaded ? (
                     <View style={styles.campusSelectWrap}>
-                        <FloatingSelect
-                            label="Active Campus"
-                            icon={Building2}
-                            value={selectedInstituteId}
-                            options={institutes.map((inst) => ({
-                                value: inst.id,
-                                label: inst.name || inst.code
-                            }))}
-                            onChange={handleSelectCampus}
-                            noMargin
-                        />
+                        <SkeletonBox width="100%" height={54} borderRadius={12} />
                     </View>
+                ) : (
+                    institutes.length > 1 && (
+                        <View style={styles.campusSelectWrap}>
+                            <FloatingSelect
+                                label="Active Campus"
+                                icon={Building2}
+                                value={selectedInstituteId}
+                                options={institutes.map((inst) => ({
+                                    value: inst.id,
+                                    label: inst.name || inst.code
+                                }))}
+                                onChange={handleSelectCampus}
+                                noMargin
+                            />
+                        </View>
+                    )
                 )}
 
                 <TodayOverviewCard
@@ -420,7 +422,6 @@ export function DashboardScreen() {
                             <Text style={styles.sectionTitle}>CRM Modules</Text>
                             <Pressable
                                 onPress={() => {
-                                    Haptics.selectionAsync().catch(() => {});
                                     setDrawerOpen(true);
                                 }}
                                 hitSlop={8}
@@ -568,7 +569,6 @@ export function DashboardScreen() {
 
                                     <Pressable
                                         onPress={() => {
-                                            Haptics.selectionAsync().catch(() => {});
                                             setDrawerOpen(true);
                                         }}
                                         style={styles.quickTile}

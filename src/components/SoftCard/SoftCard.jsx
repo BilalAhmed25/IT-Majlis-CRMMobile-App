@@ -7,7 +7,6 @@ import Animated, {
     useSharedValue,
     withTiming
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
 import { MOTION } from '../../theme/theme.styles';
 import { styles } from './softCard.styles';
 
@@ -42,7 +41,6 @@ export function SoftCard({
     const handlePress = () => {
         if (!onPress) return;
         if (haptic) {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         }
         onPress();
     };

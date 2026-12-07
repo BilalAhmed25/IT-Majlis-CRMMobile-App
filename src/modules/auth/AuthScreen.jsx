@@ -19,7 +19,6 @@ import Animated, {
     Easing,
     runOnJS
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
 import {
     ArrowLeft,
     User,
@@ -70,7 +69,6 @@ export function AuthScreen() {
     }));
 
     const switchModeWithSheetAnimation = (nextMode, prefillIdentifier = null) => {
-        Haptics.selectionAsync().catch(() => {});
         sheetTranslateY.value = withTiming(
             SHEET_SLIDE_DISTANCE,
             { duration: 210, easing: Easing.in(Easing.cubic) },
@@ -103,7 +101,6 @@ export function AuthScreen() {
 
     const handleLoginSubmit = async () => {
         if (!username.trim() || !password) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('Please enter your Bio ID / Email and password.');
             return;
         }
@@ -112,10 +109,8 @@ export function AuthScreen() {
             setIsSubmitting(true);
             setErrorMessage('');
             await login(username, password);
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
             router.replace('/(tabs)');
         } catch (err) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
             setErrorMessage(err?.message || 'Unable to sign in. Check your credentials.');
         } finally {
             setIsSubmitting(false);
@@ -124,7 +119,6 @@ export function AuthScreen() {
 
     const handleRequestResetCode = async () => {
         if (!forgotIdentifier.trim()) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('Please enter your Bio ID or registered Email.');
             return;
         }
@@ -134,11 +128,9 @@ export function AuthScreen() {
             const res = await apiClient.post('/api/auth/forgot-password', {
                 identifier: forgotIdentifier.trim()
             });
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
             setInfoMessage(res?.message || 'A 6-digit reset code has been sent to your email.');
             switchModeWithSheetAnimation('forgot-step2');
         } catch (err) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
             setErrorMessage(err?.message || 'Failed to send reset code.');
         } finally {
             setIsSubmitting(false);
@@ -147,17 +139,14 @@ export function AuthScreen() {
 
     const handleResetPasswordSubmit = async () => {
         if (!otp.trim() || !newPassword) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('Please enter the 6-digit code and new password.');
             return;
         }
         if (newPassword.length < 6) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('New password must be at least 6 characters.');
             return;
         }
         if (newPassword !== confirmPassword) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
             setErrorMessage('Passwords do not match.');
             return;
         }
@@ -170,13 +159,11 @@ export function AuthScreen() {
                 newPassword,
                 confirmPassword
             });
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
             setUsername(forgotIdentifier.trim());
             setPassword('');
             setInfoMessage(res?.message || 'Password reset successfully! You can now sign in.');
             switchModeWithSheetAnimation('login');
         } catch (err) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
             setErrorMessage(err?.message || 'Failed to reset password.');
         } finally {
             setIsSubmitting(false);
