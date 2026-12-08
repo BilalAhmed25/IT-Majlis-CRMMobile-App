@@ -502,9 +502,13 @@ export function SmsLogsScreen() {
                                         <Text style={styles.itemMeta}>
                                             {formatDateTime(item.sentAt || item.createdAt)}
                                         </Text>
-                                        {item.gatewayName ? (
+                                        {item.sentByName || item.sentBy ? (
                                             <Text style={styles.itemMeta} numberOfLines={1}>
-                                                Via {item.gatewayName}
+                                                Sent by: {item.sentByName ? `${item.sentByName} (${item.sentBy})` : item.sentBy}
+                                            </Text>
+                                        ) : item.status === 'sent' ? (
+                                            <Text style={styles.itemMeta} numberOfLines={1}>
+                                                Skipped by system
                                             </Text>
                                         ) : null}
                                     </View>
