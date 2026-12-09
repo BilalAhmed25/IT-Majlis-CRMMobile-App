@@ -167,7 +167,6 @@ export function MarksEntryScreen() {
     const [qawaidMarks, setQawaidMarks] = useState('');
     const [ijraMarks, setIjraMarks] = useState('');
     const [remarks, setRemarks] = useState('');
-    const [autoSendSms, setAutoSendSms] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
 
     const [evaluations, setEvaluations] = useState([]);
@@ -427,7 +426,7 @@ export function MarksEntryScreen() {
                 examParas: examParas.trim(),
                 kaifiyat: computedMarks.kaifiyat,
                 remarks: remarks.trim(),
-                autoSendSms
+                autoSendSms: false
             };
 
             const res = await apiClient.post('/api/tests/monthly/grade-student', payload);
@@ -793,21 +792,6 @@ export function MarksEntryScreen() {
                                     placeholder="استاد یا ممتحن کے تاثرات درج کریں..."
                                     placeholderTextColor={COLORS.textPlaceholder}
                                     style={styles.rtlFieldInput}
-                                />
-                            </View>
-
-                            <View style={styles.switchRowRtl}>
-                                <Text style={styles.switchLabelRtl}>
-                                    والدین کو خودکار SMS بھیجیں
-                                </Text>
-                                <Switch
-                                    value={autoSendSms}
-                                    onValueChange={setAutoSendSms}
-                                    trackColor={{
-                                        false: COLORS.border,
-                                        true: COLORS.primaryBorder
-                                    }}
-                                    thumbColor={autoSendSms ? COLORS.primary : COLORS.surface}
                                 />
                             </View>
 

@@ -7,7 +7,10 @@ import {
     Pressable,
     Image,
     Modal,
-    RefreshControl
+    RefreshControl,
+    Switch,
+    Alert,
+    ActivityIndicator
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -19,7 +22,8 @@ import {
     Search,
     User,
     X,
-    Lock
+    Lock,
+    CheckCircle2
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuth, isITManager } from '../../context/AuthContext';
@@ -114,6 +118,8 @@ export function GazetteScreen() {
     const [statusFilter, setStatusFilter] = useState('all');
     const [failedAvatars, setFailedAvatars] = useState({});
     const [selectedStudent, setSelectedStudent] = useState(null);
+    const [isPublishing, setIsPublishing] = useState(false);
+    const [sendSmsOnPublish, setSendSmsOnPublish] = useState(false);
 
     useEffect(() => {
         let mounted = true;
@@ -234,6 +240,55 @@ export function GazetteScreen() {
     useEffect(() => {
         fetchRosterReport(false);
     }, [fetchRosterReport]);
+
+    const handlePublishResults = async () => {
+        if (!hasPermission('monthly-reports') || isPublishing) return;
+        setIsPublishing(true);
+        try {
+            const { dateFrom, dateTo } = getMonthRange(year, monthIndex);
+            const res = await apiClient.post('/api/tests/monthly/publish', {
+                instituteId: campusId || 'all',
+                teacherId: teacherId || 'all',
+                dateFrom,
+                dateTo,
+                sendSms: sendSmsOnPublish
+            });
+            if (res?.success) {
+                const smsNote = res.smsQueuedCount > 0 ? ` (${res.smsQueuedCount} parent SMS queued)` : '';
+                Alert.alert('Published', `Monthly exam results published successfully${smsNote}.`);
+                await fetchRosterReport(true);
+            } else {
+                Alert.alert('Publish Failed', res?.error || 'Could not publish results.');
+            }
+        } catch (err) {
+            Alert.alert('Error', err?.message || 'Could not reach server to publish results.');
+        } finally {
+            setIsPublishing(false);
+        }
+    };
+
+    const handleUnpublishResults = async () => {
+        if (!hasPermission('monthly-reports') || isPublishing) return;
+        setIsPublishing(true);
+        try {
+            const { dateFrom, dateTo } = getMonthRange(year, monthIndex);
+            const res = await apiClient.post('/api/tests/monthly/unpublish', {
+                instituteId: campusId || 'all',
+                teacherId: teacherId || 'all',
+                dateFrom,
+                dateTo
+            });
+            if (res?.success) {
+                await fetchRosterReport(true);
+            } else {
+                Alert.alert('Error', res?.error || 'Could not unpublish results.');
+            }
+        } catch (err) {
+            Alert.alert('Error', err?.message || 'Could not reach server.');
+        } finally {
+            setIsPublishing(false);
+        }
+    };
 
     const handlePrevMonth = () => {
         if (monthIndex === 0) {
@@ -431,6 +486,84 @@ export function GazetteScreen() {
                         </View>
                     </View>
 
+                    {!isLoading && report && !report.isPublished ? (
+                        <View style={styles.card}>
+                            <View style={styles.emptyBox}>
+                                <Lock size={28} color={COLORS.warning || '#d97706'} />
+                                <Text style={styles.emptyTitle}>Results Not Published Yet</Text>
+                                <Text style={styles.emptySubtitle}>
+                                    None of the mark sheets (present or absent) will appear until results are published.
+                                </Text>
+                                {report.pendingSummary ? (
+                                    <Text style={[styles.emptySubtitle, { marginTop: 6, fontWeight: '600' }]}>
+                                        Students: {report.pendingSummary.totalStudents || 0} • Graded: {report.pendingSummary.gradedCount || 0} • Remaining/Absent: {report.pendingSummary.ungradedCount || 0}
+                                    </Text>
+                                ) : null}
+                            </View>
+
+                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.border }}>
+                                <Text style={{ fontSize: 13, color: COLORS.textPrimary, fontWeight: '500' }}>
+                                    Notify parents via SMS on publish
+                                </Text>
+                                <Switch
+                                    value={sendSmsOnPublish}
+                                    onValueChange={setSendSmsOnPublish}
+                                    trackColor={{ false: COLORS.border, true: COLORS.primaryBorder }}
+                                    thumbColor={sendSmsOnPublish ? COLORS.primary : COLORS.surface}
+                                />
+                            </View>
+
+                            <Pressable
+                                onPress={handlePublishResults}
+                                disabled={isPublishing}
+                                style={{
+                                    marginTop: 14,
+                                    backgroundColor: COLORS.primary,
+                                    borderRadius: 12,
+                                    paddingVertical: 13,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexDirection: 'row',
+                                    gap: 8,
+                                    opacity: isPublishing ? 0.65 : 1
+                                }}
+                            >
+                                {isPublishing ? (
+                                    <ActivityIndicator size="small" color="#ffffff" />
+                                ) : (
+                                    <>
+                                        <CheckCircle2 size={18} color="#ffffff" />
+                                        <Text style={{ color: '#ffffff', fontSize: 14, fontWeight: '700' }}>
+                                            Publish Results
+                                        </Text>
+                                    </>
+                                )}
+                            </Pressable>
+                        </View>
+                    ) : null}
+
+                    {isLoading || report?.isPublished ? (
+                    <>
+                    {report?.isPublished ? (
+                        <View style={[styles.card, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10 }]}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                                <CheckCircle2 size={16} color={COLORS.primary} />
+                                <Text style={{ fontSize: 12.5, fontWeight: '600', color: COLORS.textPrimary }} numberOfLines={1}>
+                                    Published{report?.publication?.publishedByName ? ` by ${report.publication.publishedByName}` : ''}
+                                </Text>
+                            </View>
+                            <Pressable
+                                onPress={handleUnpublishResults}
+                                disabled={isPublishing}
+                                style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: COLORS.background, borderWidth: 1, borderColor: COLORS.border }}
+                            >
+                                <Text style={{ fontSize: 11.5, fontWeight: '600', color: COLORS.textSecondary }}>
+                                    Unpublish
+                                </Text>
+                            </Pressable>
+                        </View>
+                    ) : null}
+
                     <View style={styles.statsCard}>
                         <View style={styles.statsHeaderRow}>
                             <Text style={styles.statsTitle} numberOfLines={1}>
@@ -609,6 +742,8 @@ export function GazetteScreen() {
                             </View>
                         )}
                     </View>
+                    </>
+                    ) : null}
                 </ScrollView>
             </PermissionGate>
 
