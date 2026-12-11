@@ -46,16 +46,16 @@ Mirrors the Web CRM (`Web/Frontend` & `Web/Backend`) with full RBAC parity (`Aut
 ---
 
 ## 4. Attendance & Telemetry (`attendance`)
-- [ ] **My Attendance** (`permission: "my-attendance"` — all active users)
-  - [ ] Personal monthly attendance calendar, daily check-in/out punches, late & absent summary (`/api/reports/profile-attendance`)
-- [ ] **Attendance Reports** (`permission: "monthly"`)
-  - [ ] Daily & Monthly attendance reports per campus/section, late & `Kam` minutes breakdown, excursions (`Darmiyan`), and slip detail view (`/api/reports/daily-attendance`, `/api/reports/monthly-attendance`)
-- [ ] **Shift Management** (`permission: "shifts"`)
-  - [ ] View/manage shifts and employee shift assignment history (`/api/shifts`)
-- [ ] **Transaction Logs** (`permission: "live"`)
-  - [ ] Biometric punch transaction logs with campus/date/user filters and void/unvoid support (`/api/attendance`)
-- [ ] **Terminals Sentinel** (`permission: "sentinel"`)
-  - [ ] Multi-campus terminal connection status, manual reconnect, and log sync triggers (`/api/device`, `/api/agent`)
+- [x] **My Attendance** (`permission: "my-attendance"` — all active users)
+  - [x] Personal monthly attendance calendar, daily check-in/out punches, late & absent summary (`/api/reports/profile-attendance`)
+- [x] **Attendance Reports** (`permission: "monthly"`)
+  - [x] Daily & Monthly attendance reports per campus/section, late & `Kam` minutes breakdown, excursions (`Darmiyan`), and slip detail view (`/api/reports/daily-attendance`, `/api/reports/monthly-attendance`)
+- [x] **Shift Management** (`permission: "shifts"`)
+  - [x] View/manage shifts and employee shift assignment history (`/api/shifts`)
+- [x] **Transaction Logs** (`permission: "live"`)
+  - [x] Biometric punch transaction logs with campus/date/user filters and void/unvoid support (`/api/attendance`)
+- [x] **Terminals Sentinel** (`permission: "sentinel"`)
+  - [x] Multi-campus terminal connection status, manual reconnect, and log sync triggers (`/api/device`, `/api/agent`)
 
 ---
 

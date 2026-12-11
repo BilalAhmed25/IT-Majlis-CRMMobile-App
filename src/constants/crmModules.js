@@ -170,7 +170,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'My Attend.',
                 desc: 'Personal monthly punch calendar',
                 icon: Calendar,
-                route: null,
+                route: '/my-attendance',
                 palette: {
                     top: '#008748',
                     bottom: '#006837',
@@ -184,7 +184,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Reports',
                 desc: 'Daily & monthly audit reports',
                 icon: CalendarCheck,
-                route: null,
+                route: '/attendance-reports',
                 palette: {
                     top: '#06B6D4',
                     bottom: '#0E7490',
@@ -198,7 +198,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Shifts',
                 desc: 'Shifts & assignment history',
                 icon: Clock,
-                route: null,
+                route: '/shifts',
                 palette: {
                     top: '#F97316',
                     bottom: '#C2410C',
@@ -212,7 +212,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Logs',
                 desc: 'Biometric punches & raw logs',
                 icon: Radio,
-                route: null,
+                route: '/transaction-logs',
                 palette: {
                     top: '#EF4444',
                     bottom: '#B91C1C',
@@ -226,7 +226,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Sentinel',
                 desc: 'Live terminal status & sync',
                 icon: Server,
-                route: null,
+                route: '/sentinel',
                 palette: {
                     top: '#64748B',
                     bottom: '#334155',

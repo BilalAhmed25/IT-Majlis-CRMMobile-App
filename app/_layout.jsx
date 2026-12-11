@@ -56,6 +56,11 @@ function AppShell() {
             <Stack.Screen name="users" />
             <Stack.Screen name="access-management" />
             <Stack.Screen name="institutes" />
+            <Stack.Screen name="my-attendance" />
+            <Stack.Screen name="attendance-reports" />
+            <Stack.Screen name="shifts" />
+            <Stack.Screen name="transaction-logs" />
+            <Stack.Screen name="sentinel" />
         </Stack>
     );
 }
