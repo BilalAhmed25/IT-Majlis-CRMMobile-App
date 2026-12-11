@@ -3,7 +3,7 @@ import { COLORS, FONTS, RADII, SPACING, TYPOGRAPHY } from '../../theme/theme.sty
 
 export const styles = StyleSheet.create({
     wrapper: {
-        marginBottom: SPACING.md
+        marginBottom: 10
     },
     wrapperNoMargin: {
         marginBottom: 0
@@ -63,6 +63,7 @@ export const styles = StyleSheet.create({
         paddingBottom: 4,
         paddingHorizontal: 0,
         margin: 0,
+        includeFontPadding: false,
         ...TYPOGRAPHY.tabular
     },
     rightWrap: {

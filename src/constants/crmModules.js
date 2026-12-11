@@ -74,7 +74,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Users',
                 desc: 'Staff directory, order & terminal sync',
                 icon: Users,
-                route: null,
+                route: '/users',
                 palette: {
                     top: '#0EA5E9',
                     bottom: '#0369A1',
@@ -88,7 +88,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Access',
                 desc: 'Designations & module permissions',
                 icon: ShieldCheck,
-                route: null,
+                route: '/access-management',
                 palette: {
                     top: '#8B5CF6',
                     bottom: '#6D28D9',
@@ -102,7 +102,7 @@ export const MODULE_GROUPS = [
                 shortTitle: 'Campuses',
                 desc: 'Branches, sections & terminal IPs',
                 icon: Building2,
-                route: null,
+                route: '/institutes',
                 palette: {
                     top: '#14B8A6',
                     bottom: '#0F766E',

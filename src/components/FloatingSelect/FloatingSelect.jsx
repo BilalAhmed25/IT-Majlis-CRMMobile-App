@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable, Modal, ScrollView } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import Animated, {
-    FadeInDown,
     useSharedValue,
     useAnimatedStyle,
     withTiming,
@@ -9,6 +8,7 @@ import Animated, {
     interpolateColor
 } from 'react-native-reanimated';
 import { ChevronDown, Check, X } from 'lucide-react-native';
+import { BottomSheetModal, BottomSheetScrollView } from '../BottomSheetModal/BottomSheetModal';
 import { COLORS, MOTION } from '../../theme/theme.styles';
 import { styles } from './floatingSelect.styles';
 
@@ -98,64 +98,53 @@ export function FloatingSelect({
                 </View>
             </Pressable>
 
-            <Modal
+            <BottomSheetModal
                 visible={isOpen}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setIsOpen(false)}
+                onClose={() => setIsOpen(false)}
+                maxHeight="70%"
             >
-                <Pressable style={styles.modalOverlay} onPress={() => setIsOpen(false)}>
-                    <Animated.View
-                        entering={FadeInDown.duration(MOTION.enterDuration)}
-                        style={styles.sheetCard}
+                <View style={styles.sheetHeader}>
+                    <Text style={styles.sheetTitle}>{label}</Text>
+                    <Pressable
+                        onPress={() => setIsOpen(false)}
+                        style={styles.closeBtn}
+                        hitSlop={8}
                     >
-                        <Pressable onPress={(e) => e.stopPropagation()}>
-                            <View style={styles.sheetHandle} />
-                            <View style={styles.sheetHeader}>
-                                <Text style={styles.sheetTitle}>{label}</Text>
-                                <Pressable
-                                    onPress={() => setIsOpen(false)}
-                                    style={styles.closeBtn}
-                                    hitSlop={8}
-                                >
-                                    <X size={18} color={COLORS.textMuted} />
-                                </Pressable>
-                            </View>
+                        <X size={18} color={COLORS.textMuted} />
+                    </Pressable>
+                </View>
 
-                            <ScrollView
-                                showsVerticalScrollIndicator={false}
-                                contentContainerStyle={styles.optionsList}
+                <BottomSheetScrollView
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={styles.optionsList}
+                >
+                    {options.map((opt) => {
+                        const active = opt.value === value;
+                        return (
+                            <Pressable
+                                key={String(opt.value)}
+                                onPress={() => handleSelect(opt.value)}
+                                style={[
+                                    styles.optionRow,
+                                    active && styles.optionRowActive
+                                ]}
                             >
-                                {options.map((opt) => {
-                                    const active = opt.value === value;
-                                    return (
-                                        <Pressable
-                                            key={String(opt.value)}
-                                            onPress={() => handleSelect(opt.value)}
-                                            style={[
-                                                styles.optionRow,
-                                                active && styles.optionRowActive
-                                            ]}
-                                        >
-                                            <Text
-                                                style={[
-                                                    styles.optionLabel,
-                                                    active && styles.optionLabelActive
-                                                ]}
-                                            >
-                                                {opt.label}
-                                            </Text>
-                                            {active && (
-                                                <Check size={16} color={COLORS.primary} />
-                                            )}
-                                        </Pressable>
-                                    );
-                                })}
-                            </ScrollView>
-                        </Pressable>
-                    </Animated.View>
-                </Pressable>
-            </Modal>
+                                <Text
+                                    style={[
+                                        styles.optionLabel,
+                                        active && styles.optionLabelActive
+                                    ]}
+                                >
+                                    {opt.label}
+                                </Text>
+                                {active && (
+                                    <Check size={16} color={COLORS.primary} />
+                                )}
+                            </Pressable>
+                        );
+                    })}
+                </BottomSheetScrollView>
+            </BottomSheetModal>
         </View>
     );
 }

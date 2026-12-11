@@ -3,7 +3,7 @@ import { COLORS, FONTS, RADII, SPACING, TYPOGRAPHY } from '../../theme/theme.sty
 
 export const styles = StyleSheet.create({
     wrapper: {
-        marginBottom: SPACING.md
+        marginBottom: 10
     },
     wrapperNoMargin: {
         marginBottom: 0
@@ -43,6 +43,7 @@ export const styles = StyleSheet.create({
         fontSize: 14,
         color: COLORS.textPrimary,
         paddingTop: 16,
+        includeFontPadding: false,
         ...TYPOGRAPHY.tabular
     },
     chevronWrap: {
@@ -54,14 +55,14 @@ export const styles = StyleSheet.create({
         justifyContent: 'flex-end'
     },
     sheetCard: {
-        backgroundColor: COLORS.surface,
+        backgroundColor: COLORS.canvas,
         borderTopLeftRadius: RADII.cardLg,
         borderTopRightRadius: RADII.cardLg,
         borderTopWidth: 1,
         borderColor: COLORS.border,
         paddingHorizontal: SPACING.lg,
         paddingTop: SPACING.md,
-        paddingBottom: SPACING.xxl,
+        paddingBottom: SPACING.xl,
         maxHeight: '70%'
     },
     sheetHandle: {
@@ -70,13 +71,13 @@ export const styles = StyleSheet.create({
         borderRadius: RADII.pill,
         backgroundColor: COLORS.border,
         alignSelf: 'center',
-        marginBottom: SPACING.md
+        marginBottom: 10
     },
     sheetHeader: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: SPACING.md
+        marginBottom: 10
     },
     sheetTitle: {
         ...TYPOGRAPHY.h3
@@ -92,7 +93,7 @@ export const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: SPACING.md,
-        paddingVertical: SPACING.md,
+        paddingVertical: 11,
         borderRadius: RADII.md,
         borderWidth: 1,
         borderColor: 'transparent'
@@ -104,7 +105,8 @@ export const styles = StyleSheet.create({
     optionLabel: {
         fontFamily: FONTS.medium,
         fontSize: 14,
-        color: COLORS.textPrimary
+        color: COLORS.textPrimary,
+        includeFontPadding: false
     },
     optionLabelActive: {
         fontFamily: FONTS.semiBold,

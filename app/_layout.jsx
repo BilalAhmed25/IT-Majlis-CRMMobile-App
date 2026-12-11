@@ -53,6 +53,9 @@ function AppShell() {
             <Stack.Screen name="leads/[id]" />
             <Stack.Screen name="monthly-tests" />
             <Stack.Screen name="monthly-reports" />
+            <Stack.Screen name="users" />
+            <Stack.Screen name="access-management" />
+            <Stack.Screen name="institutes" />
         </Stack>
     );
 }

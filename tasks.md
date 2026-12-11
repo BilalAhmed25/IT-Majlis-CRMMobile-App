@@ -25,13 +25,13 @@ Mirrors the Web CRM (`Web/Frontend` & `Web/Backend`) with full RBAC parity (`Aut
 ---
 
 ## 2. Administration & Staff (`admin`)
-- [ ] **User Profiles & Staff Directory** (`permission: "users"`)
-  - [ ] Staff directory sorted by per-campus `profileOrder`, campus/section/designation filters, search (`/api/users`)
-  - [ ] Create / Edit / Delete staff profile with per-campus `profileOrder` dropdown (`Skipped` / `Next Available` / `Auto-Shift`), Up/Down reorder, and terminal push (`POST /api/users/:id/push-device`)
-- [ ] **Access Management** (`permission: "access-management"`)
-  - [ ] View campus designations and toggle module permissions per designation (`/api/designations`, `/api/organization`)
-- [ ] **Campuses & Devices** (`permission: "institutes"`)
-  - [ ] View & manage campus branches, campus sections/wings, and biometric terminal IP/port config (`/api/institutes`, `/api/sections`)
+- [x] **User Profiles & Staff Directory** (`permission: "users"`)
+  - [x] Staff directory sorted by per-campus `profileOrder`, campus/section/designation filters, search (`/api/users`)
+  - [x] Create / Edit / Delete staff profile with per-campus `profileOrder` dropdown (`Skipped` / `Next Available` / `Auto-Shift`), Up/Down reorder, and terminal push (`POST /api/users/:id/push-device`)
+- [x] **Access Management** (`permission: "access-management"`)
+  - [x] View campus designations and toggle module permissions per designation (`/api/designations`, `/api/organization`)
+- [x] **Campuses & Devices** (`permission: "institutes"`)
+  - [x] View & manage campus branches, campus sections/wings, and biometric terminal IP/port config (`/api/institutes`, `/api/sections`)
 
 ---
 

@@ -72,56 +72,64 @@ export const TYPOGRAPHY = {
     h1: {
         fontFamily: FONTS.bold,
         fontSize: 24,
-        lineHeight: 30,
+        lineHeight: 28,
         letterSpacing: -0.4,
-        color: COLORS.textPrimary
+        color: COLORS.textPrimary,
+        includeFontPadding: false
     },
     h2: {
         fontFamily: FONTS.bold,
         fontSize: 18,
-        lineHeight: 24,
+        lineHeight: 22,
         letterSpacing: -0.2,
-        color: COLORS.textPrimary
+        color: COLORS.textPrimary,
+        includeFontPadding: false
     },
     h3: {
         fontFamily: FONTS.semiBold,
         fontSize: 15,
-        lineHeight: 21,
-        color: COLORS.textPrimary
+        lineHeight: 19,
+        color: COLORS.textPrimary,
+        includeFontPadding: false
     },
     body: {
         fontFamily: FONTS.regular,
         fontSize: 14,
-        lineHeight: 20,
-        color: COLORS.textSecondary
+        lineHeight: 18,
+        color: COLORS.textSecondary,
+        includeFontPadding: false
     },
     bodyMedium: {
         fontFamily: FONTS.medium,
         fontSize: 14,
-        lineHeight: 20,
-        color: COLORS.textPrimary
+        lineHeight: 18,
+        color: COLORS.textPrimary,
+        includeFontPadding: false
     },
     caption: {
         fontFamily: FONTS.medium,
         fontSize: 12,
-        lineHeight: 17,
-        color: COLORS.textMuted
+        lineHeight: 15,
+        color: COLORS.textMuted,
+        includeFontPadding: false
     },
     label: {
         fontFamily: FONTS.semiBold,
         fontSize: 11,
-        lineHeight: 15,
+        lineHeight: 14,
         letterSpacing: 0.4,
         textTransform: 'uppercase',
-        color: COLORS.textMuted
+        color: COLORS.textMuted,
+        includeFontPadding: false
     },
     metric: {
         fontFamily: FONTS.bold,
         fontSize: 26,
-        lineHeight: 32,
+        lineHeight: 30,
         letterSpacing: -0.5,
         color: COLORS.textPrimary,
-        fontVariant: ['tabular-nums']
+        fontVariant: ['tabular-nums'],
+        includeFontPadding: false
     },
     tabular: {
         fontVariant: ['tabular-nums']
