@@ -1,12 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Image, ScrollView, Pressable, Modal, Alert } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+    Animated,
+    Easing,
+    View,
+    Text,
+    Image,
+    ScrollView,
+    Pressable,
+    Modal,
+    Alert,
+    PanResponder
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, {
-    useSharedValue,
-    useAnimatedStyle,
-    withTiming,
-    Easing
-} from 'react-native-reanimated';
 import { LayoutDashboard, LogOut, ChevronRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
@@ -42,8 +47,47 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
     const [avatarFailed, setAvatarFailed] = useState(false);
     const [modalVisible, setModalVisible] = useState(visible);
 
-    const translateX = useSharedValue(visible ? 0 : -DRAWER_WIDTH);
-    const backdropOpacity = useSharedValue(visible ? 1 : 0);
+    const translateX = useRef(new Animated.Value(visible ? 0 : -DRAWER_WIDTH)).current;
+    const hasAnimatedOpenRef = useRef(visible);
+    const prevVisibleRef = useRef(visible);
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
+
+    const snapDrawerOpen = () => {
+        Animated.timing(translateX, {
+            toValue: 0,
+            duration: 200,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: false
+        }).start();
+    };
+
+    const panResponder = useMemo(
+        () =>
+            PanResponder.create({
+                onStartShouldSetPanResponder: () => false,
+                onStartShouldSetPanResponderCapture: () => false,
+                onMoveShouldSetPanResponderCapture: (_evt, g) =>
+                    g.dx < -8 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2,
+                onMoveShouldSetPanResponder: (_evt, g) =>
+                    g.dx < -8 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2,
+                onPanResponderMove: (_evt, g) => {
+                    const clamped = Math.max(-DRAWER_WIDTH, Math.min(0, g.dx));
+                    translateX.setValue(clamped);
+                },
+                onPanResponderRelease: (_evt, g) => {
+                    if (g.dx < -(DRAWER_WIDTH * 0.28) || g.vx < -0.5) {
+                        onCloseRef.current?.();
+                    } else {
+                        snapDrawerOpen();
+                    }
+                },
+                onPanResponderTerminate: () => {
+                    snapDrawerOpen();
+                }
+            }),
+        [translateX]
+    );
 
     const visibleGroups = useMemo(() => getVisibleModuleGroups(hasPermission), [hasPermission]);
     const photoUri = resolvePhotoUri(user?.photoUrl || user?.photo_url);
@@ -53,36 +97,37 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
     }, [photoUri]);
 
     useEffect(() => {
-        if (visible) {
-            translateX.value = -DRAWER_WIDTH;
-            backdropOpacity.value = 0;
+        const wasVisible = prevVisibleRef.current;
+        prevVisibleRef.current = visible;
+
+        if (visible && !wasVisible) {
+            hasAnimatedOpenRef.current = false;
+            translateX.setValue(-DRAWER_WIDTH);
             setModalVisible(true);
-        } else if (modalVisible) {
-            translateX.value = withTiming(-DRAWER_WIDTH, {
-                duration: 240,
-                easing: Easing.in(Easing.cubic)
+        } else if (!visible && modalVisible) {
+            hasAnimatedOpenRef.current = false;
+            Animated.timing(translateX, {
+                toValue: -DRAWER_WIDTH,
+                duration: 200,
+                easing: Easing.in(Easing.cubic),
+                useNativeDriver: false
+            }).start(() => {
+                setModalVisible(false);
             });
-            backdropOpacity.value = withTiming(0, { duration: 220 });
-            const timer = setTimeout(() => setModalVisible(false), 250);
-            return () => clearTimeout(timer);
         }
-    }, [visible, modalVisible, translateX, backdropOpacity]);
+    }, [visible, modalVisible, translateX]);
 
-    const handleModalShow = () => {
-        translateX.value = withTiming(0, {
-            duration: 280,
-            easing: Easing.out(Easing.cubic)
-        });
-        backdropOpacity.value = withTiming(1, { duration: 240 });
+    const handleDrawerLayout = () => {
+        if (visible && !hasAnimatedOpenRef.current) {
+            hasAnimatedOpenRef.current = true;
+            Animated.timing(translateX, {
+                toValue: 0,
+                duration: 240,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver: false
+            }).start();
+        }
     };
-
-    const drawerAnimatedStyle = useAnimatedStyle(() => ({
-        transform: [{ translateX: translateX.value }]
-    }));
-
-    const backdropAnimatedStyle = useAnimatedStyle(() => ({
-        opacity: backdropOpacity.value
-    }));
 
     if (!modalVisible) return null;
 
@@ -108,18 +153,16 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
         <Modal
             visible={modalVisible}
             transparent
-            animationType="none"
-            presentationStyle="overFullScreen"
+            animationType="fade"
             statusBarTranslucent
-            onShow={handleModalShow}
+            navigationBarTranslucent
             onRequestClose={onClose}
         >
-            <View style={styles.overlayRoot}>
+            <View style={styles.overlayRoot} {...panResponder.panHandlers}>
                 <Animated.View
-                    style={[styles.backdrop, backdropAnimatedStyle]}
-                    pointerEvents="none"
-                />
-                <Animated.View style={[styles.drawer, drawerAnimatedStyle]}>
+                    onLayout={handleDrawerLayout}
+                    style={[styles.drawer, { transform: [{ translateX }] }]}
+                >
                     <View style={[styles.drawerHeader, { paddingTop: insets.top > 0 ? insets.top : 12 }]}>
                         <Pressable
                             onPress={() => handleNavigate('/profile', 'Profile')}

@@ -7,11 +7,8 @@ export const DRAWER_WIDTH = Math.min(296, Math.round(SCREEN_WIDTH * 0.8));
 export const styles = StyleSheet.create({
     overlayRoot: {
         flex: 1,
-        flexDirection: 'row'
-    },
-    backdrop: {
-        ...StyleSheet.absoluteFillObject,
-        backgroundColor: 'rgba(16, 24, 40, 0.45)'
+        flexDirection: 'row',
+        backgroundColor: 'rgba(224, 212, 180, 0.78)'
     },
     drawer: {
         width: DRAWER_WIDTH,
@@ -19,6 +16,8 @@ export const styles = StyleSheet.create({
         backgroundColor: COLORS.surface,
         borderTopRightRadius: 24,
         borderBottomRightRadius: 24,
+        borderRightWidth: 1,
+        borderRightColor: COLORS.border,
         overflow: 'hidden'
     },
     outsideArea: {
