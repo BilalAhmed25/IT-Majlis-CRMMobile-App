@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
+import React, {
+    createContext,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef
+} from 'react';
 import {
     Animated,
     Easing,
@@ -10,6 +17,7 @@ import {
     View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlurredSnapshotBackdrop } from '../BackdropBlur/BackdropBlur';
 import { COLORS, RADII, SPACING } from '../../theme/theme.styles';
 
 const SLIDE_START_Y = 340;
@@ -42,7 +50,9 @@ export function BottomSheetScrollView({ onScroll, ...props }) {
 
 export function BottomSheetModal({ visible, onClose, children, maxHeight = '90%' }) {
     const insets = useSafeAreaInsets();
+
     const translateY = useRef(new Animated.Value(SLIDE_START_Y)).current;
+    const backdropOpacity = useRef(new Animated.Value(0)).current;
     const sheetLayoutYRef = useRef(null);
     const scrollYRef = useRef(0);
     const hasAnimatedOpenRef = useRef(false);
@@ -50,30 +60,67 @@ export function BottomSheetModal({ visible, onClose, children, maxHeight = '90%'
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
 
-    useEffect(() => {
+    const runOpenAnimation = () => {
+        if (hasAnimatedOpenRef.current || isClosingRef.current) return;
+        hasAnimatedOpenRef.current = true;
+        Animated.parallel([
+            Animated.timing(translateY, {
+                toValue: 0,
+                duration: 240,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver: false
+            }),
+            Animated.timing(backdropOpacity, {
+                toValue: 1,
+                duration: 200,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver: false
+            })
+        ]).start();
+    };
+
+    const animateClose = () => {
+        if (isClosingRef.current) return;
+        isClosingRef.current = true;
+        Animated.parallel([
+            Animated.timing(translateY, {
+                toValue: 620,
+                duration: 180,
+                easing: Easing.in(Easing.cubic),
+                useNativeDriver: false
+            }),
+            Animated.timing(backdropOpacity, {
+                toValue: 0,
+                duration: 160,
+                easing: Easing.in(Easing.cubic),
+                useNativeDriver: false
+            })
+        ]).start(() => {
+            onCloseRef.current?.();
+        });
+    };
+
+    useLayoutEffect(() => {
         scrollYRef.current = 0;
         if (visible) {
             isClosingRef.current = false;
             hasAnimatedOpenRef.current = false;
             translateY.setValue(SLIDE_START_Y);
+            backdropOpacity.setValue(0);
         } else {
             hasAnimatedOpenRef.current = false;
             isClosingRef.current = false;
+            backdropOpacity.setValue(0);
         }
-    }, [visible, translateY]);
+    }, [visible, translateY, backdropOpacity]);
 
-    const animateClose = () => {
-        if (isClosingRef.current) return;
-        isClosingRef.current = true;
-        Animated.timing(translateY, {
-            toValue: 620,
-            duration: 180,
-            easing: Easing.in(Easing.cubic),
-            useNativeDriver: false
-        }).start(() => {
-            onCloseRef.current?.();
+    useEffect(() => {
+        if (!visible) return undefined;
+        const rafId = requestAnimationFrame(() => {
+            runOpenAnimation();
         });
-    };
+        return () => cancelAnimationFrame(rafId);
+    }, [visible]);
 
     const springBack = () => {
         Animated.spring(translateY, {
@@ -89,14 +136,8 @@ export function BottomSheetModal({ visible, onClose, children, maxHeight = '90%'
         if (typeof layoutY === 'number') {
             sheetLayoutYRef.current = layoutY;
         }
-        if (visible && !hasAnimatedOpenRef.current && !isClosingRef.current) {
-            hasAnimatedOpenRef.current = true;
-            Animated.timing(translateY, {
-                toValue: 0,
-                duration: 240,
-                easing: Easing.out(Easing.cubic),
-                useNativeDriver: false
-            }).start();
+        if (visible) {
+            runOpenAnimation();
         }
     };
 
@@ -161,6 +202,7 @@ export function BottomSheetModal({ visible, onClose, children, maxHeight = '90%'
             onRequestClose={animateClose}
         >
             <View style={sheetStyles.overlayRoot}>
+                <BlurredSnapshotBackdrop visible={visible} opacity={backdropOpacity} />
                 <Pressable style={sheetStyles.backdropFill} onPress={animateClose} />
 
                 <Animated.View
@@ -191,7 +233,7 @@ const sheetStyles = StyleSheet.create({
     overlayRoot: {
         flex: 1,
         justifyContent: 'flex-end',
-        backgroundColor: 'rgba(224, 212, 180, 0.78)'
+        backgroundColor: 'transparent'
     },
     backdropFill: {
         flex: 1

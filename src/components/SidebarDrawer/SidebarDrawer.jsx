@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
     Animated,
     Easing,
@@ -17,6 +17,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL } from '../../api/apiClient';
 import { getVisibleModuleGroups } from '../../constants/crmModules';
+import { BlurredSnapshotBackdrop } from '../BackdropBlur/BackdropBlur';
 import { COLORS } from '../../theme/theme.styles';
 import { styles, DRAWER_WIDTH } from './sidebarDrawer.styles';
 
@@ -44,12 +45,24 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const { user, hasPermission, logout } = useAuth();
+
     const [avatarFailed, setAvatarFailed] = useState(false);
     const [modalVisible, setModalVisible] = useState(visible);
 
     const translateX = useRef(new Animated.Value(visible ? 0 : -DRAWER_WIDTH)).current;
+    const backdropOpacity = useMemo(
+        () =>
+            translateX.interpolate({
+                inputRange: [-DRAWER_WIDTH, 0],
+                outputRange: [0, 1],
+                extrapolate: 'clamp'
+            }),
+        [translateX]
+    );
     const hasAnimatedOpenRef = useRef(visible);
     const prevVisibleRef = useRef(visible);
+    const visibleRef = useRef(visible);
+    visibleRef.current = visible;
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
 
@@ -57,6 +70,17 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
         Animated.timing(translateX, {
             toValue: 0,
             duration: 200,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: false
+        }).start();
+    };
+
+    const runOpenAnimation = () => {
+        if (hasAnimatedOpenRef.current || !visibleRef.current) return;
+        hasAnimatedOpenRef.current = true;
+        Animated.timing(translateX, {
+            toValue: 0,
+            duration: 240,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: false
         }).start();
@@ -96,14 +120,18 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
         setAvatarFailed(false);
     }, [photoUri]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const wasVisible = prevVisibleRef.current;
         prevVisibleRef.current = visible;
 
         if (visible && !wasVisible) {
             hasAnimatedOpenRef.current = false;
-            translateX.setValue(-DRAWER_WIDTH);
-            setModalVisible(true);
+            if (modalVisible) {
+                runOpenAnimation();
+            } else {
+                translateX.setValue(-DRAWER_WIDTH);
+                setModalVisible(true);
+            }
         } else if (!visible && modalVisible) {
             hasAnimatedOpenRef.current = false;
             Animated.timing(translateX, {
@@ -112,20 +140,24 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
                 easing: Easing.in(Easing.cubic),
                 useNativeDriver: false
             }).start(() => {
-                setModalVisible(false);
+                if (!visibleRef.current) {
+                    setModalVisible(false);
+                }
             });
         }
     }, [visible, modalVisible, translateX]);
 
+    useEffect(() => {
+        if (!visible || !modalVisible) return undefined;
+        const rafId = requestAnimationFrame(() => {
+            runOpenAnimation();
+        });
+        return () => cancelAnimationFrame(rafId);
+    }, [visible, modalVisible]);
+
     const handleDrawerLayout = () => {
-        if (visible && !hasAnimatedOpenRef.current) {
-            hasAnimatedOpenRef.current = true;
-            Animated.timing(translateX, {
-                toValue: 0,
-                duration: 240,
-                easing: Easing.out(Easing.cubic),
-                useNativeDriver: false
-            }).start();
+        if (visibleRef.current) {
+            runOpenAnimation();
         }
     };
 
@@ -159,6 +191,7 @@ export function SidebarDrawer({ visible, onClose, activeId = 'dashboard' }) {
             onRequestClose={onClose}
         >
             <View style={styles.overlayRoot} {...panResponder.panHandlers}>
+                <BlurredSnapshotBackdrop visible={modalVisible} opacity={backdropOpacity} />
                 <Animated.View
                     onLayout={handleDrawerLayout}
                     style={[styles.drawer, { transform: [{ translateX }] }]}

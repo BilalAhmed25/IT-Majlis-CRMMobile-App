@@ -13,6 +13,7 @@ import {
 } from '@expo-google-fonts/google-sans';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { AnimatedSplash } from '../src/components/AnimatedSplash/AnimatedSplash';
+import { BackdropSnapshotProvider } from '../src/components/BackdropBlur/BackdropBlur';
 import { styles } from '../src/theme/rootLayout.styles';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -87,8 +88,10 @@ export default function RootLayout() {
         <GestureHandlerRootView style={styles.gestureRoot}>
             <SafeAreaProvider>
                 <AuthProvider>
-                    <StatusBar style="dark" />
-                    <AppShell />
+                    <BackdropSnapshotProvider>
+                        <StatusBar style="dark" />
+                        <AppShell />
+                    </BackdropSnapshotProvider>
                 </AuthProvider>
             </SafeAreaProvider>
         </GestureHandlerRootView>

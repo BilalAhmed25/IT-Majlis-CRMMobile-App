@@ -126,19 +126,24 @@ export const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: 'rgba(255, 255, 255, 0.1)',
         borderRadius: RADII.md,
-        paddingVertical: 3,
+        paddingVertical: 6,
         paddingHorizontal: SPACING.xs,
-        alignItems: 'center'
+        alignItems: 'center',
+        justifyContent: 'center'
     },
     statValue: {
         fontFamily: FONTS.bold,
         fontSize: 16,
+        lineHeight: 19,
+        includeFontPadding: false,
         color: COLORS.textOnPrimary,
         ...TYPOGRAPHY.tabular
     },
     statLabel: {
         fontFamily: FONTS.medium,
         fontSize: 11,
+        lineHeight: 13,
+        includeFontPadding: false,
         color: 'rgba(255, 255, 255, 0.78)',
         marginTop: 1
     },

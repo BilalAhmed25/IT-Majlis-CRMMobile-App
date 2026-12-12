@@ -42,6 +42,7 @@ import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL, apiClient } from '../../api/apiClient';
 import { FloatingInput } from '../../components/FloatingInput/FloatingInput';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
+import { BackdropSnapshotProvider } from '../../components/BackdropBlur/BackdropBlur';
 import { COLORS } from '../../theme/theme.styles';
 import { styles } from './studentForm.styles';
 
@@ -523,6 +524,7 @@ export function StudentFormModal({ visible, student = null, onClose, onSuccess }
 
     return (
         <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+            <BackdropSnapshotProvider>
             <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
                 <View style={styles.topBar}>
                     <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8}>
@@ -879,6 +881,7 @@ export function StudentFormModal({ visible, student = null, onClose, onSuccess }
                     </ScrollView>
                 </KeyboardAvoidingView>
             </SafeAreaView>
+            </BackdropSnapshotProvider>
         </Modal>
     );
 }

@@ -108,6 +108,7 @@ export function GazetteScreen() {
 
     const [teachers, setTeachers] = useState([]);
     const [teacherId, setTeacherId] = useState('all');
+    const [isLoadingTeachers, setIsLoadingTeachers] = useState(true);
 
     const [report, setReport] = useState(null);
     const [englishNameMap, setEnglishNameMap] = useState({});
@@ -183,6 +184,7 @@ export function GazetteScreen() {
     useEffect(() => {
         if (!hasPermission('monthly-reports')) return;
         let mounted = true;
+        setIsLoadingTeachers(true);
         let url = '/api/students/teachers';
         if (campusId && campusId !== 'all') {
             url += `?instituteId=${encodeURIComponent(campusId)}`;
@@ -200,6 +202,9 @@ export function GazetteScreen() {
             })
             .catch(() => {
                 if (mounted) setTeachers([]);
+            })
+            .finally(() => {
+                if (mounted) setIsLoadingTeachers(false);
             });
         return () => {
             mounted = false;
@@ -290,6 +295,11 @@ export function GazetteScreen() {
         }
     };
 
+    const now = new Date();
+    const isAtCurrentMonth =
+        year > now.getFullYear() ||
+        (year === now.getFullYear() && monthIndex >= now.getMonth());
+
     const handlePrevMonth = () => {
         if (monthIndex === 0) {
             setYear((y) => y - 1);
@@ -300,6 +310,7 @@ export function GazetteScreen() {
     };
 
     const handleNextMonth = () => {
+        if (isAtCurrentMonth) return;
         if (monthIndex === 11) {
             setYear((y) => y + 1);
             setMonthIndex(0);
@@ -454,14 +465,18 @@ export function GazetteScreen() {
                             />
                         )}
 
-                        <FloatingSelect
-                            label="Teacher / Class"
-                            icon={User}
-                            value={teacherId}
-                            options={teacherOptions}
-                            onChange={(val) => setTeacherId(val)}
-                            noMargin
-                        />
+                        {isLoadingTeachers ? (
+                            <SkeletonBox height={54} borderRadius={12} />
+                        ) : (
+                            <FloatingSelect
+                                label="Teacher / Class"
+                                icon={User}
+                                value={teacherId}
+                                options={teacherOptions}
+                                onChange={(val) => setTeacherId(val)}
+                                noMargin
+                            />
+                        )}
 
                         <View style={styles.monthBar}>
                             <Pressable
@@ -478,10 +493,17 @@ export function GazetteScreen() {
                             </View>
                             <Pressable
                                 onPress={handleNextMonth}
-                                style={styles.monthArrowBtn}
+                                disabled={isAtCurrentMonth}
+                                style={[
+                                    styles.monthArrowBtn,
+                                    isAtCurrentMonth && { opacity: 0.38 }
+                                ]}
                                 accessibilityLabel="Next month"
                             >
-                                <ChevronRight size={18} color={COLORS.textPrimary} />
+                                <ChevronRight
+                                    size={18}
+                                    color={isAtCurrentMonth ? COLORS.textPlaceholder : COLORS.textPrimary}
+                                />
                             </Pressable>
                         </View>
                     </View>

@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     overlayRoot: {
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: 'rgba(224, 212, 180, 0.78)'
+        backgroundColor: 'transparent'
     },
     drawer: {
         width: DRAWER_WIDTH,
