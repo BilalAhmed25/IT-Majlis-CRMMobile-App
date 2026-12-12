@@ -58,12 +58,60 @@ const CITIES = [
 ];
 
 const PRAYER_THEMES = {
-    fajr: { bg: '#0B1838', accent: '#93C5FD', bgImage: prayerFajrBg },
-    sunrise: { bg: '#6B4208', accent: '#FEF08A', bgImage: prayerDhuhrBg },
-    dhuhr: { bg: '#6B4208', accent: '#FEF08A', bgImage: prayerDhuhrBg },
-    asr: { bg: '#5E270B', accent: '#FED7AA', bgImage: prayerAsrBg },
-    maghrib: { bg: '#36112C', accent: '#FDBA74', bgImage: prayerMaghribBg },
-    isha: { bg: '#090D1F', accent: '#C4B5FD', bgImage: prayerIshaBg }
+    fajr: {
+        bg: '#0B1838',
+        accent: '#93C5FD',
+        bgImage: prayerFajrBg,
+        iconColor: '#2563EB',
+        iconBg: '#EFF6FF',
+        activeBg: '#EFF6FF',
+        activeBorder: '#BFDBFE'
+    },
+    sunrise: {
+        bg: '#6B4208',
+        accent: '#FEF08A',
+        bgImage: prayerDhuhrBg,
+        iconColor: '#D97706',
+        iconBg: '#FFFBEB',
+        activeBg: '#FFFBEB',
+        activeBorder: '#FDE68A'
+    },
+    dhuhr: {
+        bg: '#6B4208',
+        accent: '#FEF08A',
+        bgImage: prayerDhuhrBg,
+        iconColor: '#CA8A04',
+        iconBg: '#FEFCE8',
+        activeBg: '#FEFCE8',
+        activeBorder: '#FDE047'
+    },
+    asr: {
+        bg: '#5E270B',
+        accent: '#FED7AA',
+        bgImage: prayerAsrBg,
+        iconColor: '#EA580C',
+        iconBg: '#FFF7ED',
+        activeBg: '#FFF7ED',
+        activeBorder: '#FDBA74'
+    },
+    maghrib: {
+        bg: '#36112C',
+        accent: '#FDBA74',
+        bgImage: prayerMaghribBg,
+        iconColor: '#9333EA',
+        iconBg: '#FAF5FF',
+        activeBg: '#FAF5FF',
+        activeBorder: '#D8B4FE'
+    },
+    isha: {
+        bg: '#090D1F',
+        accent: '#C4B5FD',
+        bgImage: prayerIshaBg,
+        iconColor: '#4338CA',
+        iconBg: '#EEF2FF',
+        activeBg: '#EEF2FF',
+        activeBorder: '#A5B4FC'
+    }
 };
 
 function formatCountdown(mins) {
@@ -576,6 +624,7 @@ export function PrayersScreen({ showBackButton = false } = {}) {
                 <View style={styles.listCard}>
                     {prayers.map((p, idx) => {
                         const IconComponent = p.icon;
+                        const theme = PRAYER_THEMES[p.id] || PRAYER_THEMES.dhuhr;
                         const isNext = p.id === heroState.prayer.id;
                         const isAlertOn = Boolean(alerts[p.id]);
                         return (
@@ -583,26 +632,30 @@ export function PrayersScreen({ showBackButton = false } = {}) {
                                 key={p.id}
                                 style={[
                                     styles.prayerRow,
-                                    idx === prayers.length - 1 && styles.prayerRowLast
+                                    idx === prayers.length - 1 && styles.prayerRowLast,
+                                    isNext && [
+                                        styles.prayerRowActive,
+                                        { backgroundColor: theme.activeBg }
+                                    ]
                                 ]}
                             >
                                 <View style={styles.prayerLeft}>
                                     <View
                                         style={[
                                             styles.prayerIconCircle,
-                                            isNext && styles.prayerIconCircleActive
+                                            { backgroundColor: theme.iconBg }
                                         ]}
                                     >
                                         <IconComponent
                                             size={18}
-                                            color={isNext ? COLORS.primary : COLORS.textSecondary}
+                                            color={theme.iconColor}
                                         />
                                     </View>
                                     <View style={styles.prayerTextCol}>
                                         <Text
                                             style={[
                                                 styles.prayerName,
-                                                isNext && styles.prayerNameActive
+                                                isNext && { color: theme.iconColor }
                                             ]}
                                         >
                                             {p.name}
@@ -617,7 +670,7 @@ export function PrayersScreen({ showBackButton = false } = {}) {
                                     <Text
                                         style={[
                                             styles.prayerTime,
-                                            isNext && styles.prayerTimeActive
+                                            isNext && { color: theme.iconColor }
                                         ]}
                                     >
                                         {formatHour(p.hours)}

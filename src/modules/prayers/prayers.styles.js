@@ -173,6 +173,13 @@ export const styles = StyleSheet.create({
     prayerRowLast: {
         borderBottomWidth: 0
     },
+    prayerRowActive: {
+        borderRadius: 14,
+        borderBottomWidth: 0,
+        marginHorizontal: -8,
+        paddingHorizontal: 10,
+        marginVertical: 2
+    },
     prayerLeft: {
         flexDirection: 'row',
         alignItems: 'center',
