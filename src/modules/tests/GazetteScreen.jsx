@@ -100,6 +100,7 @@ export function GazetteScreen() {
     const [monthIndex, setMonthIndex] = useState(now.getMonth());
 
     const [institutes, setInstitutes] = useState([]);
+    const [isLoadingInstitutes, setIsLoadingInstitutes] = useState(true);
     const [campusId, setCampusId] = useState(
         selectedInstituteId && selectedInstituteId !== 'all'
             ? selectedInstituteId
@@ -124,6 +125,7 @@ export function GazetteScreen() {
 
     useEffect(() => {
         let mounted = true;
+        setIsLoadingInstitutes(true);
         apiClient
             .get('/api/institutes')
             .then((res) => {
@@ -145,7 +147,10 @@ export function GazetteScreen() {
                     setCampusId(list[0].id);
                 }
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => {
+                if (mounted) setIsLoadingInstitutes(false);
+            });
         return () => {
             mounted = false;
         };
@@ -295,7 +300,6 @@ export function GazetteScreen() {
         }
     };
 
-    const now = new Date();
     const isAtCurrentMonth =
         year > now.getFullYear() ||
         (year === now.getFullYear() && monthIndex >= now.getMonth());
@@ -451,18 +455,24 @@ export function GazetteScreen() {
                             <Text style={styles.sectionTitle}>Gazette Filters</Text>
                         </View>
 
-                        {institutes.length > 1 && (
-                            <FloatingSelect
-                                label="Campus"
-                                icon={Building2}
-                                value={campusId}
-                                options={institutes.map((inst) => ({
-                                    value: inst.id,
-                                    label: inst.name || inst.code
-                                }))}
-                                onChange={(val) => setCampusId(val)}
-                                noMargin
-                            />
+                        {isLoadingInstitutes ? (
+                            (isMasterAdmin || (user?.instituteIds?.length || 0) > 1) && (
+                                <SkeletonBox height={54} borderRadius={12} />
+                            )
+                        ) : (
+                            institutes.length > 1 && (
+                                <FloatingSelect
+                                    label="Campus"
+                                    icon={Building2}
+                                    value={campusId}
+                                    options={institutes.map((inst) => ({
+                                        value: inst.id,
+                                        label: inst.name || inst.code
+                                    }))}
+                                    onChange={(val) => setCampusId(val)}
+                                    noMargin
+                                />
+                            )
                         )}
 
                         {isLoadingTeachers ? (
