@@ -18,8 +18,10 @@ import Animated, {
     Easing
 } from 'react-native-reanimated';
 import * as Location from 'expo-location';
-import { MapPin, Navigation, RefreshCw } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { ArrowLeft, MapPin, Navigation, RefreshCw } from 'lucide-react-native';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
+import { COLORS } from '../../theme/theme.styles';
 import kaabaIcon from '../../../assets/kaaba-icon.png';
 import { styles } from './qibla.styles';
 
@@ -89,7 +91,8 @@ function shortestAngleTarget(current, nextTarget) {
     return current + delta;
 }
 
-export function QiblaScreen() {
+export function QiblaScreen({ showBackButton = false } = {}) {
+    const router = useRouter();
     const [cityKey, setCityKey] = useState('lahore');
     const [gpsCoords, setGpsCoords] = useState(null);
     const [gpsLabel, setGpsLabel] = useState('');
@@ -281,9 +284,26 @@ export function QiblaScreen() {
             >
                 <View style={styles.topSection}>
                     <View style={styles.headerRow}>
-                        <View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                            {showBackButton && (
+                                <Pressable
+                                    onPress={() => router.back()}
+                                    style={{
+                                        width: 36,
+                                        height: 36,
+                                        borderRadius: 12,
+                                        backgroundColor: COLORS.surface,
+                                        borderWidth: 1,
+                                        borderColor: COLORS.border,
+                                        alignItems: 'center',
+                                        justifyContent: 'center'
+                                    }}
+                                    accessibilityLabel="Go back"
+                                >
+                                    <ArrowLeft size={18} color={COLORS.textPrimary} />
+                                </Pressable>
+                            )}
                             <Text style={styles.title}>Qibla Finder</Text>
-                            {/* <Text style={styles.subtitle}>Al-Masjid al-Haram, Makkah</Text> */}
                         </View>
                         <Pressable
                             onPress={() => {

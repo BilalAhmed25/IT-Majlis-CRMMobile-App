@@ -28,7 +28,8 @@ function AppShell() {
         if (!splashDone || isBootstrapping) return;
 
         const inAuthFlow = segments[0] === 'login' || segments[0] === 'forgot-password';
-        if (!isAuthenticated && !inAuthFlow) {
+        const inPublicTool = segments[0] === 'qibla' || segments[0] === 'prayers';
+        if (!isAuthenticated && !inAuthFlow && !inPublicTool) {
             router.replace('/login');
         } else if (isAuthenticated && inAuthFlow) {
             router.replace('/(tabs)');
@@ -49,6 +50,8 @@ function AppShell() {
             <Stack.Screen name="index" options={{ animation: 'fade' }} />
             <Stack.Screen name="login" options={{ animation: 'fade' }} />
             <Stack.Screen name="forgot-password" options={{ animation: 'fade' }} />
+            <Stack.Screen name="qibla" />
+            <Stack.Screen name="prayers" />
             <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
             <Stack.Screen name="profile" />
             <Stack.Screen name="leads/[id]" />

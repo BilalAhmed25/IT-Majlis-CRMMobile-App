@@ -61,7 +61,9 @@ export const styles = StyleSheet.create({
         backgroundColor: '#0B1838'
     },
     nextBgImage: {
-        borderRadius: 22
+        borderRadius: 22,
+        height: 204,
+        top: 0
     },
     nextTopRow: {
         zIndex: 1,

@@ -12,7 +12,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
+import { useRouter } from 'expo-router';
 import {
+    ArrowLeft,
     Bell,
     BellOff,
     MapPin,
@@ -137,7 +139,8 @@ function formatHour(h) {
     return `${String(hrs12).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${suffix}`;
 }
 
-export function PrayersScreen() {
+export function PrayersScreen({ showBackButton = false } = {}) {
+    const router = useRouter();
     const [cityKey, setCityKey] = useState('lahore');
     const [nowTick, setNowTick] = useState(() => Date.now());
     const [gpsCoords, setGpsCoords] = useState(null);
@@ -473,7 +476,25 @@ export function PrayersScreen() {
                 showsVerticalScrollIndicator={false}
             >
                 <View style={styles.headerRow}>
-                    <View style={styles.headerTextCol}>
+                    <View style={[styles.headerTextCol, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+                        {showBackButton && (
+                            <Pressable
+                                onPress={() => router.back()}
+                                style={{
+                                    width: 36,
+                                    height: 36,
+                                    borderRadius: 12,
+                                    backgroundColor: COLORS.surface,
+                                    borderWidth: 1,
+                                    borderColor: COLORS.border,
+                                    alignItems: 'center',
+                                    justifyContent: 'center'
+                                }}
+                                accessibilityLabel="Go back"
+                            >
+                                <ArrowLeft size={18} color={COLORS.textPrimary} />
+                            </Pressable>
+                        )}
                         <Text style={styles.title}>Prayers &amp; Alerts</Text>
                     </View>
                     <Pressable

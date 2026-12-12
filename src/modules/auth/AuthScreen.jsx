@@ -27,7 +27,9 @@ import {
     Eye,
     EyeOff,
     AlertCircle,
-    CheckCircle2
+    CheckCircle2,
+    Compass,
+    Bell
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
@@ -416,11 +418,49 @@ export function AuthScreen() {
                             </>
                         )}
 
-                        <View style={styles.footerContainer}>
-                            <Text style={styles.footerText}>
-                                Jamia Qadria Tayyabia • IT Majlis
-                            </Text>
-                        </View>
+                        {mode === 'login' && (
+                            <View style={styles.quickToolsSection}>
+                                <View style={styles.quickToolsRow}>
+                                    <Pressable
+                                        onPress={() => router.push('/qibla')}
+                                        style={({ pressed }) => [
+                                            styles.quickToolItem,
+                                            pressed && styles.quickToolItemPressed
+                                        ]}
+                                    >
+                                        <View style={styles.quickToolIconWrap}>
+                                            <Compass size={22} color={COLORS.primary} />
+                                        </View>
+                                        <Text style={styles.quickToolTitle} numberOfLines={1}>
+                                            Qibla Finder
+                                        </Text>
+                                        <Text style={styles.quickToolSubtitle} numberOfLines={1}>
+                                            Live compass
+                                        </Text>
+                                    </Pressable>
+
+                                    <View style={styles.quickToolsVerticalDivider} />
+
+                                    <Pressable
+                                        onPress={() => router.push('/prayers')}
+                                        style={({ pressed }) => [
+                                            styles.quickToolItem,
+                                            pressed && styles.quickToolItemPressed
+                                        ]}
+                                    >
+                                        <View style={styles.quickToolIconWrap}>
+                                            <Bell size={22} color={COLORS.primary} />
+                                        </View>
+                                        <Text style={styles.quickToolTitle} numberOfLines={1}>
+                                            Prayer Times
+                                        </Text>
+                                        <Text style={styles.quickToolSubtitle} numberOfLines={1}>
+                                            Timings &amp; alerts
+                                        </Text>
+                                    </Pressable>
+                                </View>
+                            </View>
+                        )}
                     </ScrollView>
                 </KeyboardAvoidingView>
             </Animated.View>

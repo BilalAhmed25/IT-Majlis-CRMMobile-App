@@ -145,6 +145,53 @@ export const styles = StyleSheet.create({
         fontSize: 15,
         color: COLORS.textOnPrimary
     },
+    quickToolsSection: {
+        marginTop: 'auto',
+        paddingTop: SPACING.xxl
+    },
+    quickToolsRow: {
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    quickToolItem: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: SPACING.sm,
+        paddingHorizontal: SPACING.sm
+    },
+    quickToolItemPressed: {
+        opacity: 0.65
+    },
+    quickToolsVerticalDivider: {
+        width: 1,
+        height: 44,
+        backgroundColor: COLORS.border
+    },
+    quickToolIconWrap: {
+        width: 46,
+        height: 46,
+        borderRadius: RADII.pill,
+        backgroundColor: COLORS.primarySoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: SPACING.sm
+    },
+    quickToolTitle: {
+        fontFamily: FONTS.semiBold,
+        fontSize: 13.5,
+        lineHeight: 17,
+        color: COLORS.textPrimary,
+        includeFontPadding: false
+    },
+    quickToolSubtitle: {
+        fontFamily: FONTS.regular,
+        fontSize: 11.5,
+        lineHeight: 14,
+        color: COLORS.textMuted,
+        marginTop: 2,
+        includeFontPadding: false
+    },
     footerContainer: {
         marginTop: 'auto',
         paddingTop: SPACING.xxl,
