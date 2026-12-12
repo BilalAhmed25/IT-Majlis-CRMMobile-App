@@ -5,12 +5,12 @@ import {
     TextInput,
     ScrollView,
     Pressable,
-    Modal,
     Switch,
     ActivityIndicator,
     RefreshControl,
     Alert
 } from 'react-native';
+import { BottomSheetModal, BottomSheetScrollView } from '../../components/BottomSheetModal/BottomSheetModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
     ArrowLeft,
@@ -502,14 +502,10 @@ export function AnnouncementsScreen() {
                 </ScrollView>
             </PermissionGate>
 
-            <Modal
+            <BottomSheetModal
                 visible={composeOpen}
-                transparent
-                animationType="slide"
-                onRequestClose={() => setComposeOpen(false)}
+                onClose={() => setComposeOpen(false)}
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalSheet}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle}>New Broadcast</Text>
                             <Pressable onPress={() => setComposeOpen(false)} hitSlop={8}>
@@ -517,7 +513,7 @@ export function AnnouncementsScreen() {
                             </Pressable>
                         </View>
 
-                        <ScrollView
+                        <BottomSheetScrollView
                             contentContainerStyle={styles.modalScroll}
                             showsVerticalScrollIndicator={false}
                             keyboardShouldPersistTaps="handled"
@@ -631,19 +627,13 @@ export function AnnouncementsScreen() {
                                     </>
                                 )}
                             </Pressable>
-                        </ScrollView>
-                    </View>
-                </View>
-            </Modal>
+                        </BottomSheetScrollView>
+            </BottomSheetModal>
 
-            <Modal
+            <BottomSheetModal
                 visible={Boolean(selectedItem)}
-                transparent
-                animationType="slide"
-                onRequestClose={() => setSelectedItem(null)}
+                onClose={() => setSelectedItem(null)}
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalSheet}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle} numberOfLines={1}>
                                 Announcement Details
@@ -654,7 +644,7 @@ export function AnnouncementsScreen() {
                         </View>
 
                         {selectedItem && (
-                            <ScrollView
+                            <BottomSheetScrollView
                                 contentContainerStyle={styles.modalScroll}
                                 showsVerticalScrollIndicator={false}
                             >
@@ -720,11 +710,9 @@ export function AnnouncementsScreen() {
                                         </View>
                                     ))
                                 )}
-                            </ScrollView>
+                            </BottomSheetScrollView>
                         )}
-                    </View>
-                </View>
-            </Modal>
+            </BottomSheetModal>
         </SafeAreaView>
     );
 }

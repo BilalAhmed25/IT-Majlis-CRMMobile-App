@@ -416,19 +416,18 @@ export const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: SPACING.lg,
-        paddingVertical: SPACING.md,
+        paddingBottom: 10,
         borderBottomWidth: 1,
-        borderBottomColor: COLORS.border
+        borderBottomColor: COLORS.borderSubtle,
+        marginBottom: SPACING.md
     },
     modalTitle: {
         ...TYPOGRAPHY.h2,
         fontSize: 17
     },
     modalScroll: {
-        padding: SPACING.lg,
         gap: SPACING.md,
-        paddingBottom: SPACING.xxxl
+        paddingBottom: SPACING.lg
     },
     modalActionsRow: {
         flexDirection: 'row',

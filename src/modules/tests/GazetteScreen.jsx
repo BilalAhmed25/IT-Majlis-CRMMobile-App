@@ -6,12 +6,12 @@ import {
     ScrollView,
     Pressable,
     Image,
-    Modal,
     RefreshControl,
     Switch,
     Alert,
     ActivityIndicator
 } from 'react-native';
+import { BottomSheetModal, BottomSheetScrollView } from '../../components/BottomSheetModal/BottomSheetModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
     ArrowLeft,
@@ -747,14 +747,10 @@ export function GazetteScreen() {
                 </ScrollView>
             </PermissionGate>
 
-            <Modal
+            <BottomSheetModal
                 visible={Boolean(selectedStudent)}
-                transparent
-                animationType="slide"
-                onRequestClose={() => setSelectedStudent(null)}
+                onClose={() => setSelectedStudent(null)}
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalSheet}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle}>Student Marksheet</Text>
                             <Pressable
@@ -767,7 +763,7 @@ export function GazetteScreen() {
                         </View>
 
                         {selectedStudent && (
-                            <ScrollView
+                            <BottomSheetScrollView
                                 contentContainerStyle={styles.modalScroll}
                                 showsVerticalScrollIndicator={false}
                             >
@@ -890,11 +886,9 @@ export function GazetteScreen() {
                                         </Text>
                                     </View>
                                 ) : null}
-                            </ScrollView>
+                            </BottomSheetScrollView>
                         )}
-                    </View>
-                </View>
-            </Modal>
+            </BottomSheetModal>
         </SafeAreaView>
     );
 }

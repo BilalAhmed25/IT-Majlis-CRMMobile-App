@@ -5,11 +5,11 @@ import {
     TextInput,
     ScrollView,
     Pressable,
-    Modal,
     ActivityIndicator,
     RefreshControl,
     Alert
 } from 'react-native';
+import { BottomSheetModal, BottomSheetScrollView } from '../../components/BottomSheetModal/BottomSheetModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
     ArrowLeft,
@@ -519,14 +519,10 @@ export function SmsLogsScreen() {
                 </ScrollView>
             </PermissionGate>
 
-            <Modal
+            <BottomSheetModal
                 visible={sendOpen}
-                transparent
-                animationType="slide"
-                onRequestClose={() => setSendOpen(false)}
+                onClose={() => setSendOpen(false)}
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalSheet}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle}>Send Quick SMS</Text>
                             <Pressable onPress={() => setSendOpen(false)} hitSlop={8}>
@@ -534,7 +530,7 @@ export function SmsLogsScreen() {
                             </Pressable>
                         </View>
 
-                        <ScrollView
+                        <BottomSheetScrollView
                             contentContainerStyle={styles.modalScroll}
                             keyboardShouldPersistTaps="handled"
                         >
@@ -591,19 +587,13 @@ export function SmsLogsScreen() {
                                     </>
                                 )}
                             </Pressable>
-                        </ScrollView>
-                    </View>
-                </View>
-            </Modal>
+                        </BottomSheetScrollView>
+            </BottomSheetModal>
 
-            <Modal
+            <BottomSheetModal
                 visible={Boolean(selectedLog)}
-                transparent
-                animationType="slide"
-                onRequestClose={() => setSelectedLog(null)}
+                onClose={() => setSelectedLog(null)}
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalSheet}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle}>SMS Log Details</Text>
                             <Pressable onPress={() => setSelectedLog(null)} hitSlop={8}>
@@ -612,7 +602,7 @@ export function SmsLogsScreen() {
                         </View>
 
                         {selectedLog && (
-                            <ScrollView contentContainerStyle={styles.modalScroll}>
+                            <BottomSheetScrollView contentContainerStyle={styles.modalScroll}>
                                 <View style={styles.itemTopRow}>
                                     <View style={styles.flexOne}>
                                         <Text style={styles.itemTitle}>
@@ -679,11 +669,9 @@ export function SmsLogsScreen() {
                                         )}
                                     </Pressable>
                                 )}
-                            </ScrollView>
+                            </BottomSheetScrollView>
                         )}
-                    </View>
-                </View>
-            </Modal>
+            </BottomSheetModal>
         </SafeAreaView>
     );
 }

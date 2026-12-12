@@ -5,12 +5,12 @@ import {
     TextInput,
     ScrollView,
     Pressable,
-    Modal,
     Switch,
     ActivityIndicator,
     RefreshControl,
     Alert
 } from 'react-native';
+import { BottomSheetModal, BottomSheetScrollView } from '../../components/BottomSheetModal/BottomSheetModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
     ArrowLeft,
@@ -275,14 +275,10 @@ export function SmsTemplatesScreen() {
                 </ScrollView>
             </PermissionGate>
 
-            <Modal
+            <BottomSheetModal
                 visible={Boolean(editingTemplate)}
-                transparent
-                animationType="slide"
-                onRequestClose={() => setEditingTemplate(null)}
+                onClose={() => setEditingTemplate(null)}
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalSheet}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle} numberOfLines={1}>
                                 {getTemplateEnglishName(editingTemplate)}
@@ -293,7 +289,7 @@ export function SmsTemplatesScreen() {
                         </View>
 
                         {editingTemplate && (
-                            <ScrollView
+                            <BottomSheetScrollView
                                 contentContainerStyle={styles.modalScroll}
                                 keyboardShouldPersistTaps="handled"
                             >
@@ -388,11 +384,9 @@ export function SmsTemplatesScreen() {
                                         )}
                                     </Pressable>
                                 </View>
-                            </ScrollView>
+                            </BottomSheetScrollView>
                         )}
-                    </View>
-                </View>
-            </Modal>
+            </BottomSheetModal>
         </SafeAreaView>
     );
 }
