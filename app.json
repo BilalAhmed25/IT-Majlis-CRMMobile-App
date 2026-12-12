@@ -62,7 +62,8 @@
           "cameraPermission": "Allow IT Majlis CRM to capture student photos."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-status-bar"
     ],
     "extra": {
       "router": {

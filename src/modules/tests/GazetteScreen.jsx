@@ -31,7 +31,7 @@ import { API_BASE_URL, apiClient } from '../../api/apiClient';
 import { PermissionGate } from '../../components/PermissionGate';
 import { FloatingSelect } from '../../components/FloatingSelect/FloatingSelect';
 import { SkeletonBox } from '../../components/Skeleton/SkeletonBox';
-import { COLORS } from '../../theme/theme.styles';
+import { COLORS, FONTS } from '../../theme/theme.styles';
 import { styles } from './gazette.styles';
 
 const EN_MONTHS = [
@@ -495,14 +495,14 @@ export function GazetteScreen() {
                                     None of the mark sheets (present or absent) will appear until results are published.
                                 </Text>
                                 {report.pendingSummary ? (
-                                    <Text style={[styles.emptySubtitle, { marginTop: 6, fontWeight: '600' }]}>
+                                    <Text style={[styles.emptySubtitle, { marginTop: 6, fontFamily: FONTS.semiBold, includeFontPadding: false }]}>
                                         Students: {report.pendingSummary.totalStudents || 0} • Graded: {report.pendingSummary.gradedCount || 0} • Remaining/Absent: {report.pendingSummary.ungradedCount || 0}
                                     </Text>
                                 ) : null}
                             </View>
 
                             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.border }}>
-                                <Text style={{ fontSize: 13, color: COLORS.textPrimary, fontWeight: '500' }}>
+                                <Text style={{ fontSize: 13, fontFamily: FONTS.medium, includeFontPadding: false, color: COLORS.textPrimary }}>
                                     Notify parents via SMS on publish
                                 </Text>
                                 <Switch
@@ -533,7 +533,7 @@ export function GazetteScreen() {
                                 ) : (
                                     <>
                                         <CheckCircle2 size={18} color="#ffffff" />
-                                        <Text style={{ color: '#ffffff', fontSize: 14, fontWeight: '700' }}>
+                                        <Text style={{ color: '#ffffff', fontSize: 14, fontFamily: FONTS.bold, includeFontPadding: false }}>
                                             Publish Results
                                         </Text>
                                     </>
@@ -548,16 +548,16 @@ export function GazetteScreen() {
                         <View style={[styles.card, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10 }]}>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
                                 <CheckCircle2 size={16} color={COLORS.primary} />
-                                <Text style={{ fontSize: 12.5, fontWeight: '600', color: COLORS.textPrimary }} numberOfLines={1}>
+                                <Text style={{ fontSize: 12.5, fontFamily: FONTS.semiBold, includeFontPadding: false, color: COLORS.textPrimary }} numberOfLines={1}>
                                     Published{report?.publication?.publishedByName ? ` by ${report.publication.publishedByName}` : ''}
                                 </Text>
                             </View>
                             <Pressable
                                 onPress={handleUnpublishResults}
                                 disabled={isPublishing}
-                                style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: COLORS.background, borderWidth: 1, borderColor: COLORS.border }}
+                                style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.border }}
                             >
-                                <Text style={{ fontSize: 11.5, fontWeight: '600', color: COLORS.textSecondary }}>
+                                <Text style={{ fontSize: 11.5, fontFamily: FONTS.semiBold, includeFontPadding: false, color: COLORS.textSecondary }}>
                                     Unpublish
                                 </Text>
                             </Pressable>
