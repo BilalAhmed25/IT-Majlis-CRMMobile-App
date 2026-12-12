@@ -51,19 +51,25 @@ export const styles = StyleSheet.create({
     },
     nextCard: {
         borderRadius: 22,
-        paddingHorizontal: SPACING.xl,
-        paddingVertical: SPACING.lg,
         marginBottom: SPACING.md,
         overflow: 'hidden',
         position: 'relative',
         height: 176,
-        justifyContent: 'space-between',
         backgroundColor: '#0B1838'
     },
     nextBgImage: {
-        borderRadius: 22,
-        height: 204,
-        top: 0
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: 204
+    },
+    nextCardContent: {
+        flex: 1,
+        zIndex: 1,
+        paddingHorizontal: SPACING.xl,
+        paddingVertical: SPACING.lg,
+        justifyContent: 'space-between'
     },
     nextTopRow: {
         zIndex: 1,

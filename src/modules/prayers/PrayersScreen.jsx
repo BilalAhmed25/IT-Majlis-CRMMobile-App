@@ -6,7 +6,7 @@ import {
     Pressable,
     ActivityIndicator,
     Platform,
-    ImageBackground
+    Image
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -578,33 +578,35 @@ export function PrayersScreen({ showBackButton = false } = {}) {
                     </View>
                 )}
 
-                <ImageBackground
-                    source={activeTheme.bgImage}
-                    style={[styles.nextCard, { backgroundColor: activeTheme.bg }]}
-                    imageStyle={styles.nextBgImage}
-                    resizeMode="cover"
-                >
-                    <View style={styles.nextTopRow}>
-                        <Text style={styles.nextDateText} numberOfLines={1}>
-                            {hijriLabel ? `${todayLabel} • ${hijriLabel}` : todayLabel}
-                        </Text>
-                    </View>
-
-                    <View style={styles.nextInfoCol}>
-                        <Text style={styles.nextName}>{heroState.prayer.name}</Text>
-                        <Text style={styles.nextTimeText}>
-                            {formatHour(heroState.prayer.hours)}
-                        </Text>
-                        <View style={styles.nextCountdownRow}>
-                            <Clock size={13} color={activeTheme.accent} />
-                            <Text style={[styles.nextCountdown, { color: activeTheme.accent }]}>
-                                {heroState.countdownText}
+                <View style={[styles.nextCard, { backgroundColor: activeTheme.bg }]}>
+                    <Image
+                        source={activeTheme.bgImage}
+                        style={styles.nextBgImage}
+                        resizeMode="cover"
+                    />
+                    <View style={styles.nextCardContent}>
+                        <View style={styles.nextTopRow}>
+                            <Text style={styles.nextDateText} numberOfLines={1}>
+                                {hijriLabel ? `${todayLabel} • ${hijriLabel}` : todayLabel}
                             </Text>
                         </View>
-                    </View>
 
-                    <Text style={styles.nextLabel}>{heroState.label}</Text>
-                </ImageBackground>
+                        <View style={styles.nextInfoCol}>
+                            <Text style={styles.nextName}>{heroState.prayer.name}</Text>
+                            <Text style={styles.nextTimeText}>
+                                {formatHour(heroState.prayer.hours)}
+                            </Text>
+                            <View style={styles.nextCountdownRow}>
+                                <Clock size={13} color={activeTheme.accent} />
+                                <Text style={[styles.nextCountdown, { color: activeTheme.accent }]}>
+                                    {heroState.countdownText}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <Text style={styles.nextLabel}>{heroState.label}</Text>
+                    </View>
+                </View>
 
                 <Pressable
                     onPress={ensureNotificationPermission}
