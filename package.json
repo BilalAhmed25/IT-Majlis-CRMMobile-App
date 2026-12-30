@@ -41,7 +41,7 @@
   },
   "private": true,
   "devDependencies": {
-    "@react-native/metro-config": "^0.88.1",
+    "@react-native/metro-config": "0.88.2",
     "react-dom": "^19.3.0"
   }
 }
